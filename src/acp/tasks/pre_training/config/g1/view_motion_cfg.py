@@ -1,11 +1,11 @@
 from isaaclab.utils import configclass
 
 from acp.assets.robots.unitree import G1_REFERENCE_CFG
-from acp.tasks.pre_training.config.g1.deepmimic_contact_cfg import G1PerceptiveShadowingEnvCfg
+from acp.tasks.pre_training.config.g1.controller_env_cfg import G1ControllerEnvCfg
 
 
 @configclass
-class ViewMotionEnvCfg(G1PerceptiveShadowingEnvCfg):
+class ViewMotionEnvCfg(G1ControllerEnvCfg):
     """只用来看数据集：影子机器人播放动作，站在配套的地形上。"""
 
     def __post_init__(self):
@@ -19,15 +19,21 @@ class ViewMotionEnvCfg(G1PerceptiveShadowingEnvCfg):
 
         self.scene.motion_reference.visualizing_robot_offset = (0.0, 0.0, 0.0)
         self.events.reset_robot.params["position_offset"] = [0.0, 0.0, 0.0]
+        self.events.reset_robot.params["randomize_pose_range"]["z"] = (0.0, 0.0)
+        self.events.reset_robot.params["randomize_joint_pos_range"] = (0.0, 0.0)
 
         # ③ 每段动作从头播到尾，中途不重置
         self.episode_length_s = 60.0
         self.curriculum.beyond_adaptive_sampling = None
-        self.events.bin_fail_counter_smoothing = None
+
         motion = self.scene.motion_reference.motion_buffers["ContactMotion"]
+        motion.use_csi = False
+        motion.init_start_phase = 0.0
         motion.motion_start_from_middle_range = [0.0, 0.0]
         motion.motion_bin_length_s = None
         motion.env_starting_stub_sampling_strategy = "independent"
+
         self.terminations.base_pos_too_far = None
         self.terminations.base_pg_too_far = None
-        self.terminations.link_pos_too_far = None
+        self.terminations.foot_pos_too_far = None
+        self.terminations.base_xy_too_far = None

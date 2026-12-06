@@ -52,6 +52,10 @@ class LinkContactPosRefCommand(ShadowingCommandBase):
             device=self.device,
             dtype=torch.bool,
         )  # (num_envs, num_frames, num_links) # (position mask)
+        # stage2
+        self.contact_plans = torch.zeros(
+            (self.num_envs, self._motion_reference.num_link_to_contact, *data_dims), device=self.device,
+        )
         # generate state buffer in case we need additional frame as a pseudo command frame
         if self.cfg.current_state_command:
             self._current_state = torch.zeros(

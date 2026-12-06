@@ -22,6 +22,8 @@ from isaaclab.utils.math import combine_frame_transforms, quat_error_magnitude, 
 import isaaclab.sim as sim_utils
 import isaaclab.utils.math as math_utils
 
+import instinctlab.envs.mdp as instinct_mdp
+
 if TYPE_CHECKING:
     from isaaclab.assets import Articulation, RigidObject
     from isaaclab.sensors import ContactSensor, RayCaster
@@ -104,6 +106,21 @@ def track_base_vel(
     ang_diff = torch.sum(torch.square(base_ang_vel_w - base_ang_vel_ref_w), dim=-1) / sigma_omega ** 2  # (batch_size,)
 
     return torch.exp(-vel_diff - ang_diff)
+
+
+def link_pos_imitation_gauss_eta(
+    env: ManagerBasedRLEnv,
+    asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+    reference_cfg: SceneEntityCfg = SceneEntityCfg("motion_reference"),
+    in_base_frame: bool = True,
+    in_relative_world_frame: bool = False,
+    std: float = 0.1,
+    masked: bool = False,
+    combine_method: Literal["prod", "sum", "mean_prod"] = "prod",
+):
+    return instinct_mdp.link_pos_imitation_gauss(
+        env, asset_cfg, reference_cfg, in_base_frame, in_relative_world_frame, std, masked, combine_method
+    ) * (1.0 - getattr(env, "eta_rew", 0.0))
 
 
 """
@@ -234,7 +251,8 @@ def track_contact_label(
     net_contact_forces = contact_sensor.data.net_normal_forces_w_history.torch[:, :, link_indices]
     is_contact = (torch.max(net_contact_forces[..., 2], dim=1)[0] > 1.0)
 
-    return torch.sum(is_contact * (2 * contact_label -1), dim=-1) / 9.0  # (batch_size,)
+    reward = torch.sum(is_contact * (2 * contact_label -1), dim=-1) / 9.0  # (batch_size,)
+    return reward * (1.0 - getattr(env, "eta_rew", 0.0))
 
 
 def track_contact_pos_base(
@@ -267,7 +285,8 @@ def track_contact_pos_base(
     )
 
     link_pos_square = torch.sum(torch.sum(torch.square(links_pos - ref_link_pos), dim=-1), dim=-1) / sigma_c ** 2
-    return torch.exp(-link_pos_square)
+    reward = torch.exp(-link_pos_square)
+    return reward * (1.0 - getattr(env, "eta_rew", 0.0))
 
 
 def track_contact_pos_global(
@@ -287,7 +306,37 @@ def track_contact_pos_global(
     chi_mov = (torch.linalg.norm(motion_reference.reference_frame.base_lin_vel_w[:, 0], dim=-1) > 0.1).float()
 
     link_pos_square = torch.sum(torch.sum(torch.square(links_pos_w - ref_links_pos_w), dim=-1), dim=-1) / sigma_c ** 2
-    return torch.exp(-chi_mov * link_pos_square)
+    reward = torch.exp(-chi_mov * link_pos_square)
+    return reward * (1.0 - getattr(env, "eta_rew", 0.0))
+
+
+def track_planned_contact(
+    env: ManagerBasedRLEnv,
+    asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+    reference_cfg: SceneEntityCfg = SceneEntityCfg("motion_reference"),
+    command_name: str = "link_contact_pos_ref_command",
+    sigma_c: float = 1.0,
+):
+    motion_reference: MotionReferenceManagerBase = env.scene[reference_cfg.name]
+    asset: Articulation = env.scene[asset_cfg.name]
+
+    link_indices = asset.find_bodies(motion_reference.cfg.link_of_contacts, preserve_order=True)[0]
+    links_pos_w = asset.data.body_link_pos_w.torch[:, link_indices]  # (batch_size, num_links, 3)
+    num_links = links_pos_w.shape[1]
+
+    base_pos_w = asset.data.root_pos_w.torch
+    base_yaw_quat = math_utils.yaw_quat(asset.data.root_quat_w.torch)
+    links_pos = math_utils.quat_apply_inverse(
+        base_yaw_quat[:, None, :].expand(-1, num_links, -1),
+        links_pos_w - base_pos_w[:, None, :],
+    )
+
+    contact_plans = env.command_manager.get_term(command_name).contact_plans
+    m_b = (contact_plans != 0.0).any(dim=-1).float()
+
+    link_pos_square = torch.sum(m_b * torch.sum(torch.square(links_pos - contact_plans), dim=-1), dim=-1) / sigma_c ** 2
+    reward = torch.exp(-link_pos_square / torch.sum(m_b, dim=-1).clamp(min=1.0))
+    return reward * getattr(env, "eta_rew", 0.0)
 
 
 """

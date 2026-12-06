@@ -55,8 +55,6 @@ from acp.envs.mdp import ContactRecorderManagerCfg
 from acp.utils.noise import ContactLabelUniformNoiseCfg as ContactLabelUnoise
 from acp.utils.noise import GoalRotUniformNoiseCfg as GoalRotUnoise
 
-PROPRIO_HISTORY_LENGTH = 8
-
 ##
 # Physics backend presets
 ##
@@ -109,7 +107,7 @@ class MySceneCfg(InteractiveSceneCfg):
             border_width=0.0,
             border_height=0.0,
             curriculum=True,
-            num_rows=25,
+            num_rows=37,
             num_cols=16,
             sub_terrains={
                 "motion_matched": MotionMatchedTerrainCfg(
@@ -151,7 +149,7 @@ class MySceneCfg(InteractiveSceneCfg):
         global_world_only=True,
         ray_cast_drift_range={"x": (-0.05, 0.05), "y": (-0.05, 0.05), "z": (-0.05, 0.05)},
     )
-    planner_height_scanner = RayCasterCfg(
+    critic_height_scanner = RayCasterCfg(
         prim_path="{ENV_REGEX_NS}/Robot/pelvis",
         offset=RayCasterCfg.OffsetCfg(pos=(0.0, 0.0, 20.0)),
         ray_alignment="yaw",
@@ -186,7 +184,7 @@ class CommandsCfg:
     """Command specifications for the MDP."""
 
     link_contact_pos_ref_command = mdp.LinkContactPosRefCommandCfg(
-        sensor_name="planner_height_scanner",
+        sensor_name="critic_height_scanner",
         asset_name="robot",
         current_state_command=False,
         debug_vis=True,
@@ -254,6 +252,15 @@ class ObservationsCfg:
             noise=ContactLabelUnoise(n_min=-0.1, n_max=0.1),
             history_length = 1,
         )
+
+        def __post_init__(self):
+            self.enable_corruption = True
+            self.concatenate_terms = True
+
+    @configclass
+    class ActorGoalObsCfg(ObsGroup):
+        """Observations for policy group."""
+
         goal_pose_commands = ObsTerm(
             func=mdp.generated_commands,
             params={"command_name": "goal_pose_command"},
@@ -268,6 +275,7 @@ class ObservationsCfg:
     actor_prop_his: ActorPropHisObsCfg = ActorPropHisObsCfg()
     actor_map: ActorMapObsCfg = ActorMapObsCfg()
     actor_contact: ActorContactObsCfg = ActorContactObsCfg()
+    actor_goal: ActorGoalObsCfg = ActorGoalObsCfg()
 
     @configclass
     class CriticPropObsCfg(ActorPropHisObsCfg):
@@ -286,7 +294,7 @@ class ObservationsCfg:
         # observation terms (order preserved)
         height_scan = ObsTerm(
             func=mdp.height_scan,
-            params={"sensor_cfg": SceneEntityCfg("planner_height_scanner"), "offset": 0.74},
+            params={"sensor_cfg": SceneEntityCfg("critic_height_scanner"), "offset": 0.74},
             clip=(-1.5, 1.5),
         )
 
@@ -463,6 +471,45 @@ class RewardsCfg:
     dof_vel_limits = RewTerm(func=mdp.joint_vel_limits, weight=-1.0, params={"soft_ratio": 0.9,},)
     # Style
     contact_acc = RewTerm(func=mdp.contact_acc, weight=-0.01)
+    # Addition
+    track_body_pos_anchor = RewTerm(
+        func=mdp.link_pos_imitation_gauss_eta,
+        weight=1.0,
+        params={
+            "combine_method": "mean_prod",
+            "in_base_frame": False,
+            "in_relative_world_frame": True,
+            "std": 0.3,
+        },
+    )
+    track_body_ori = RewTerm(
+        func=instinct_mdp.link_rot_imitation_gauss,
+        weight=1.0,
+        params={
+            "combine_method": "mean_prod",
+            "in_base_frame": False,
+            "in_relative_world_frame": True,
+            "std": 0.4,
+        },
+    )
+    track_body_lin_vel = RewTerm(
+        func=instinct_mdp.link_lin_vel_imitation_gauss,
+        weight=1.0,
+        params={
+            "combine_method": "mean_prod",
+            "in_base_frame": False,
+            "std": 1.0,
+        },
+    )
+    track_body_ang_vel = RewTerm(
+        func=instinct_mdp.link_ang_vel_imitation_gauss,
+        weight=1.0,
+        params={
+            "combine_method": "mean_prod",
+            "in_base_frame": False,
+            "std": 3.14,
+        },
+    )
 
 
 @configclass
@@ -638,7 +685,7 @@ class RecordersCfg(PresetCfg):
 
 
 @configclass
-class PerceptiveShadowingEnvCfg(InstinctLabRLEnvCfg):
+class ControllerEnvCfg(InstinctLabRLEnvCfg):
     """Configuration for the locomotion velocity-tracking environment."""
 
     # Simulation settings
@@ -672,66 +719,3 @@ class PerceptiveShadowingEnvCfg(InstinctLabRLEnvCfg):
     def play_mode(self):
         """Play-mode overrides shared by the velocity-tracking environments."""
         super().play_mode()
-        self.scene.contact_pelvis = ContactSensorCfg(
-            prim_path="{ENV_REGEX_NS}/Robot/pelvis",
-            track_contact_points=True,
-            max_contact_data_count_per_prim=64,
-            history_length=4,
-            filter_prim_paths_expr=["/World/ground/terrain/mesh"],
-        )
-        self.scene.contact_left_knee = ContactSensorCfg(
-            prim_path="{ENV_REGEX_NS}/Robot/left_knee_link",
-            track_contact_points=True,
-            max_contact_data_count_per_prim=64,
-            history_length=4,
-            filter_prim_paths_expr=["/World/ground/terrain/mesh"],
-        )
-        self.scene.contact_right_knee = ContactSensorCfg(
-            prim_path="{ENV_REGEX_NS}/Robot/right_knee_link",
-            track_contact_points=True,
-            max_contact_data_count_per_prim=64,
-            history_length=4,
-            filter_prim_paths_expr=["/World/ground/terrain/mesh"],
-        )
-        self.scene.contact_left_foot = ContactSensorCfg(
-            prim_path="{ENV_REGEX_NS}/Robot/left_ankle_roll_link",
-            track_contact_points=True,
-            max_contact_data_count_per_prim=64,
-            history_length=4,
-            filter_prim_paths_expr=["/World/ground/terrain/mesh"],
-        )
-        self.scene.contact_right_foot = ContactSensorCfg(
-            prim_path="{ENV_REGEX_NS}/Robot/right_ankle_roll_link",
-            track_contact_points=True,
-            max_contact_data_count_per_prim=64,
-            history_length=4,
-            filter_prim_paths_expr=["/World/ground/terrain/mesh"],
-        )
-        self.scene.contact_left_elbow = ContactSensorCfg(
-            prim_path="{ENV_REGEX_NS}/Robot/left_elbow_link",
-            track_contact_points=True,
-            max_contact_data_count_per_prim=64,
-            history_length=4,
-            filter_prim_paths_expr=["/World/ground/terrain/mesh"],
-        )
-        self.scene.contact_right_elbow = ContactSensorCfg(
-            prim_path="{ENV_REGEX_NS}/Robot/right_elbow_link",
-            track_contact_points=True,
-            max_contact_data_count_per_prim=64,
-            history_length=4,
-            filter_prim_paths_expr=["/World/ground/terrain/mesh"],
-        )
-        self.scene.contact_left_hand = ContactSensorCfg(
-            prim_path="{ENV_REGEX_NS}/Robot/left_wrist_yaw_link",
-            track_contact_points=True,
-            max_contact_data_count_per_prim=64,
-            history_length=4,
-            filter_prim_paths_expr=["/World/ground/terrain/mesh"],
-        )
-        self.scene.contact_right_hand = ContactSensorCfg(
-            prim_path="{ENV_REGEX_NS}/Robot/right_wrist_yaw_link",
-            track_contact_points=True,
-            max_contact_data_count_per_prim=64,
-            history_length=4,
-            filter_prim_paths_expr=["/World/ground/terrain/mesh"],
-        )

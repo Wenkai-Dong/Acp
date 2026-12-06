@@ -18,7 +18,7 @@ gym.register(
     entry_point="instinctlab.envs.manager_based_rl_env:InstinctRlEnv",
     disable_env_checker=True,
     kwargs={
-        "env_cfg_entry_point": f"{__name__}.deepmimic_contact_cfg:G1PerceptiveShadowingEnvCfg",
+        "env_cfg_entry_point": f"{__name__}.controller_env_cfg:G1ControllerEnvCfg",
         "default_agent": "rsl_rl",
         "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:G1PreTrainingPPORunnerCfg",
     },

@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 import torch
 
 from isaaclab.utils.math import wrap_to_pi
-from isaaclab.utils.noise import uniform_noise
+from isaaclab.utils.noise import uniform_noise, gaussian_noise
 
 if TYPE_CHECKING:
     from . import noise_cfg
@@ -39,3 +39,7 @@ def goal_rot_uniform_noise(data: torch.Tensor, cfg: noise_cfg.UniformNoiseCfg) -
     new_yaw = wrap_to_pi(yaw + delta)
     # 返回新张量，不改原来的 data（Isaac Lab 要求噪声函数不能改输入）
     return torch.stack([new_x, new_y, new_yaw], dim=-1)
+
+def exteroception_gaussian_noise(data: torch.Tensor, cfg: noise_cfg.UniformNoiseCfg) -> torch.Tensor:
+    noise = gaussian_noise(data[:, 2:3], cfg)
+    return torch.cat([data[:, :2], noise], dim=1)

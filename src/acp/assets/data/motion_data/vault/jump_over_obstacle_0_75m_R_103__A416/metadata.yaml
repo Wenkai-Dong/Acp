@@ -1,0 +1,6 @@
+motion_files:
+- motion_file: jump_over_obstacle_0_75m_R_103__A416_retargeted.npz
+  terrain_id: 0
+terrains:
+- terrain_file: terrain_1066.stl
+  terrain_id: 0

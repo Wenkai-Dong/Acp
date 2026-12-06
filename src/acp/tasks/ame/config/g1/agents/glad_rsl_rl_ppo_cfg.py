@@ -12,7 +12,7 @@ from isaaclab_rl.rsl_rl import (
     RslRlSymmetryCfg
 )
 from acp.rsl_rl import RslRlGameModelCfg, RslRlGamePpoAlgorithmCfg
-from acp.envs.mdp import g1_history
+from acp.envs.mdp.symmetry import g1_history
 
 
 @configclass
@@ -21,7 +21,7 @@ class PPORunnerCfg(RslRlOnPolicyRunnerCfg):
     max_iterations = 20000
     save_interval = 200
     experiment_name = "Game/glad"
-    obs_groups = {"actor": ["actor", "actor_map", "actor_history"], "critic": ["critic", "critic_map"]}
+    obs_groups = {"actor": ["actor_map", "actor_history"], "critic": ["critic", "critic_map"]}
     # torch_compile_mode: Literal["default", "max-autotune-no-cudagraphs"] | None = None
     # logger = "wandb"
     # wandb_project = "Game"
@@ -31,7 +31,6 @@ class PPORunnerCfg(RslRlOnPolicyRunnerCfg):
         activation="elu",
         obs_normalization=True,
         distribution_cfg=RslRlMLPModelCfg.GaussianDistributionCfg(init_std=1.0, std_type="log"),
-        init_weights=(2**0.5, 0, 2**0.5, 0, 2**0.5, 0, 0.01),
         cnn_cfg=RslRlCNNModelCfg.CNNCfg(
             output_channels=[16, 64],
             kernel_size=5,
@@ -60,13 +59,11 @@ class PPORunnerCfg(RslRlOnPolicyRunnerCfg):
             output_dim=16,
             hidden_dims=[64, 16],
             activation="elu",
-            init_weights=(2 ** 0.5, 0, 2 ** 0.5, 0, 1.0),
         ),
         est_cfg=RslRlGameModelCfg.MLPCfg(
             output_dim=3,
             hidden_dims=[512, 256, 128],
             activation="elu",
-            init_weights=(2 ** 0.5, 0, 2 ** 0.5, 0, 2 ** 0.5, 0, 1.0),
         ),
         mha_cfg=RslRlGameModelCfg.MHACfg(
             num_heads=16,
@@ -79,7 +76,6 @@ class PPORunnerCfg(RslRlOnPolicyRunnerCfg):
     )
     critic = actor.replace(
         distribution_cfg=None,
-        init_weights=(2**0.5, 0, 2**0.5, 0, 2**0.5, 0, 1.0),
     )
     algorithm = RslRlGamePpoAlgorithmCfg(
         class_name="acp.rsl_rl.algorithms.game_ppo:GamePPO",

@@ -5,13 +5,18 @@
 
 __all__ = [
     "action_rate_2nd",
+    "clip_progress",
     "CloseSaveWandBRecorder",
     "CloseSaveWandBRecorderCfg",
     "ContactRecorderManagerCfg",
     "contact_acc",
+    "contact_force_z",
     "contact_flags_reference_as_state",
+    "contact_pos_w",
+    "contact_reward_annealing",
     "DelayedJointPositionAction",
     "DelayedJointPositionActionCfg",
+    "elevation_map",
     "elevation_map_vfloor",
     "ref_contact_link_pos",
     "g1",
@@ -20,12 +25,14 @@ __all__ = [
     "g1_history",
     "GoalPose2dCommand",
     "GoalPose2dCommandCfg",
+    "height_scan_leapp",
     "joint_deviation_l2_threshold",
     "joint_pos_limits",
     "joint_torque_limits",
     "joint_zero_position_bias",
     "LinkContactPosRefCommand",
     "LinkContactPosRefCommandCfg",
+    "link_pos_imitation_gauss_eta",
     "pos_xy_far_from_ref",
     "PostResetEpisodeCountRecorder",
     "PostResetEpisodeCountRecorderCfg",
@@ -45,6 +52,7 @@ __all__ = [
     "PreResetTerminationRecorderCfg",
     "randomize_virtual_floor",
     "root_height_below_minimum_terrain",
+    "sensor_pose_w",
     "sub_terrain_levels_vel",
     "subterrain_out_of_bounds",
     "stand_still_velocity",
@@ -57,6 +65,7 @@ __all__ = [
     "track_contact_pos_global",
     "track_joint_pos",
     "track_joint_vel",
+    "track_planned_contact",
     "VelocityRecorderManagerCfg",
 ]
 
@@ -70,9 +79,19 @@ from .commands import (
     LinkContactPosRefCommand,
     LinkContactPosRefCommandCfg
 )
-from .curriculums import sub_terrain_levels_vel, StartPhaseWeighting
+from .curriculums import contact_reward_annealing, sub_terrain_levels_vel, StartPhaseWeighting
 from .events import joint_zero_position_bias, randomize_virtual_floor
-from .observations import contact_flags_reference_as_state, elevation_map_vfloor, ref_contact_link_pos
+from .observations import (
+    clip_progress,
+    elevation_map,
+    elevation_map_vfloor,
+    contact_force_z,
+    contact_flags_reference_as_state,
+    contact_pos_w,
+    height_scan_leapp,
+    ref_contact_link_pos,
+    sensor_pose_w,
+)
 from .recorders import (
     CloseSaveWandBRecorder,
     CloseSaveWandBRecorderCfg,
@@ -101,6 +120,7 @@ from .rewards import (
     joint_deviation_l2_threshold,
     joint_pos_limits,
     joint_torque_limits,
+    link_pos_imitation_gauss_eta,
     stand_still_velocity,
     straight_orientation_l2,
     track_base_pos,
@@ -110,9 +130,11 @@ from .rewards import (
     track_contact_pos_global,
     track_joint_pos,
     track_joint_vel,
+    track_planned_contact,
 )
 from .symmetry import g1, g1_depth_history, g1_dual, g1_history
 from .terminations import pos_xy_far_from_ref, root_height_below_minimum_terrain, subterrain_out_of_bounds
 
 from isaaclab.envs.mdp import *
 from isaaclab_tasks.core.locomotion.mdp import *
+from isaaclab_tasks.core.velocity.mdp import *

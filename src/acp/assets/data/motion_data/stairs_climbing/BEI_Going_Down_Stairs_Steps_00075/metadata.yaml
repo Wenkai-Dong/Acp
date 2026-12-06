@@ -1,0 +1,6 @@
+motion_files:
+- motion_file: BEI_Going_Down_Stairs_Steps_00075_retargeted.npz
+  terrain_id: 0
+terrains:
+- terrain_file: terrain_0498.stl
+  terrain_id: 0

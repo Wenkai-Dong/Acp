@@ -1,0 +1,6 @@
+motion_files:
+- motion_file: ladder_48__variety_level_115000_retargeted.npz
+  terrain_id: 0
+terrains:
+- terrain_file: terrain_0572.stl
+  terrain_id: 0

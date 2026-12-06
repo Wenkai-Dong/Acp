@@ -7,8 +7,28 @@ motion_files:
   terrain_id: 1
 - motion_file: vault_over_R_003__A533_M/vault_over_R_003__A533_M_retargeted.npz
   terrain_id: 1
+- motion_file: EEI_Lazy_Flip_00053/EEI_Lazy_Flip_00053_retargeted.npz
+  terrain_id: 2
+- motion_file: EEI_Two_Hand_Vault_00001/EEI_Two_Hand_Vault_00001_retargeted.npz
+  terrain_id: 3
+- motion_file: jump_over_obstacle_0_75m_R_103__A416/jump_over_obstacle_0_75m_R_103__A416_retargeted.npz
+  terrain_id: 4
+- motion_file: monkey_jump_002__A415/monkey_jump_002__A415_retargeted.npz
+  terrain_id: 5
+- motion_file: vault__ladder_470_003110/vault__ladder_470_003110_retargeted.npz
+  terrain_id: 6
 terrains:
 - terrain_file: vault_over_R_001__A533/box_R_001__A533.stl
   terrain_id: 0
 - terrain_file: vault_over_R_003__A533/box_R_003__A533.stl
   terrain_id: 1
+- terrain_file: EEI_Lazy_Flip_00053/terrain_0566.stl
+  terrain_id: 2
+- terrain_file: EEI_Two_Hand_Vault_00001/terrain_0206.stl
+  terrain_id: 3
+- terrain_file: jump_over_obstacle_0_75m_R_103__A416/terrain_1066.stl
+  terrain_id: 4
+- terrain_file: monkey_jump_002__A415/terrain_1070.stl
+  terrain_id: 5
+- terrain_file: vault__ladder_470_003110/terrain_0131.stl
+  terrain_id: 6

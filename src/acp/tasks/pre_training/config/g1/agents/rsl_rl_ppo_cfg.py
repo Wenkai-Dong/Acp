@@ -14,7 +14,10 @@ class G1PreTrainingPPORunnerCfg(RslRlOnPolicyRunnerCfg):
     max_iterations = 50000
     save_interval = 50
     experiment_name = "pre_training"
-    obs_groups = {"actor": ["actor_prop_his", "actor_map", "actor_contact"], "critic": ["critic_prop", "critic_map", "critic_ref_kin"]}
+    obs_groups = {
+        "actor": ["actor_prop_his", "actor_map", "actor_contact", "actor_goal"],
+        "critic": ["critic_prop", "critic_map", "critic_ref_kin"]
+    }
     actor = RslRlMLPModelCfg(
         hidden_dims=[512, 256, 128],
         activation="elu",

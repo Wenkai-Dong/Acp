@@ -35,6 +35,31 @@ class ContactMotion(TerrainMotion):
         self.link_of_contacts = cfg.link_of_contacts
         self.start_phase = torch.full((self.num_trajectories,), cfg.init_start_phase, dtype=torch.float, device=self.buffer_device,)
 
+    def enable_trajectories(self, traj_ids: torch.Tensor | slice | None = None) -> None:
+        super().enable_trajectories(traj_ids)
+        rel_paths = [f["motion_file"] for f in self.yaml_data["motion_files"]]
+
+        self.motion_type_names = list(dict.fromkeys(p.split("/")[0] for p in rel_paths))
+        type_index = {name: i for i, name in enumerate(self.motion_type_names)}
+
+        self.motion_type_to_clips = {name: [] for name in self.motion_type_names}
+        for clip_id, p in enumerate(rel_paths):
+            self.motion_type_to_clips[p.split("/")[0]].append(clip_id)
+
+        full_to_clip = {os.path.join(self.cfg.path, p): clip_id for clip_id, p in enumerate(rel_paths)}
+        clip_ids = [full_to_clip[f] for f in self._all_motion_files]
+        type_ids = [type_index[rel_paths[c].split("/")[0]] for c in clip_ids]
+        self._file_clip_ids = torch.tensor(clip_ids, dtype=torch.long, device=self.buffer_device)
+        self._file_type_ids = torch.tensor(type_ids, dtype=torch.long, device=self.buffer_device)
+
+    def get_current_motion_type_clip(self, env_ids: torch.Tensor | None = None) -> tuple[torch.Tensor, torch.Tensor]:
+        if env_ids is None:
+            file_ids = self._assigned_env_motion_selection
+        else:
+            assigned_ids = self.env_ids_to_assigned_ids(env_ids).to(self.buffer_device)
+            file_ids = self._assigned_env_motion_selection[assigned_ids]
+        return self._file_type_ids[file_ids], self._file_clip_ids[file_ids]
+
     @property
     def num_link_to_contact(self) -> int:
         """The number of links to reference in the motion buffer."""
@@ -284,6 +309,8 @@ class ContactMotion(TerrainMotion):
         """Resample the motion selection for the buffer, build the motion selection if not built.
         This samples the env_motion_selection independent from the start time.
         """
+        if not self.cfg.use_csi:
+            return super()._sample_assigned_env_motion_selection(assigned_ids)
         if len(assigned_ids) == 0:
             return
         weights = self._motion_weights * (self.start_phase + 0.1)
@@ -294,6 +321,8 @@ class ContactMotion(TerrainMotion):
         ).to(self.buffer_device)
 
     def _sample_env_motion_start_time(self, assigned_ids: torch.Tensor) -> None:
+        if not self.cfg.use_csi:
+            return super()._sample_env_motion_start_time(assigned_ids)
         assert assigned_ids is not None  # type: ignore
 
         motion_ids = self._assigned_env_motion_selection[assigned_ids]

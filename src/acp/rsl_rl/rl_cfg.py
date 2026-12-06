@@ -10,7 +10,9 @@ from typing import Literal
 
 from isaaclab.utils import configclass
 
-from isaaclab_rl.rsl_rl import RslRlCNNModelCfg, RslRlPpoAlgorithmCfg
+from isaaclab_rl.rsl_rl import RslRlCNNModelCfg, RslRlPpoAlgorithmCfg, RslRlOnPolicyRunnerCfg, RslRlMLPModelCfg
+
+from .planner_cfg import RslRlPlannerCfg
 
 
 #########################
@@ -24,8 +26,6 @@ class RslRlGameModelCfg(RslRlCNNModelCfg):
 
     class_name: str = "game.rsl_rl.models.game_model:GameModel"
 
-    init_weights: float | tuple[float] = 2 ** 0.5,
-
     dil_cnn_cfg: RslRlCNNModelCfg.CNNCfg = MISSING
 
     @configclass
@@ -35,8 +35,6 @@ class RslRlGameModelCfg(RslRlCNNModelCfg):
         hidden_dims: int | tuple[int] | list[int] = MISSING
 
         activation: str = MISSING
-
-        init_weights: float | tuple[float] = MISSING
 
     pos_cfg: MLPCfg = MISSING
 
@@ -62,8 +60,6 @@ class RslRlGameModelCfg(RslRlCNNModelCfg):
 class RslRlAME1ModelCfg(RslRlCNNModelCfg):
 
     class_name: str = "game.rsl_rl.models.ame1_model:AME1Model"
-
-    init_weights: float | tuple[float] = 2 ** 0.5,
 
     est_cfg: RslRlGameModelCfg.MLPCfg = MISSING
 
@@ -103,3 +99,24 @@ class RslRlGamePpoAlgorithmCfg(RslRlPpoAlgorithmCfg):
     """The maximum gradient norm."""
 
     use_mixed_precision: bool = MISSING,
+
+
+############################
+# Algorithm configurations #
+############################
+
+
+@configclass
+class RslRlAcpPpoAlgorithmCfg(RslRlPpoAlgorithmCfg):
+
+    class_name: str = "acp.rsl_rl.algorithms.acp_ppo:AcpPPO"
+    """The algorithm class name. Defaults to AcpPPO."""
+
+    planner_cfg: RslRlPlannerCfg | None = None
+    """The RND configuration. Defaults to None, in which case RND is not used."""
+
+
+#########################
+# Runner configurations #
+#########################
+

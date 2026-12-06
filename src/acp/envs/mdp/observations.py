@@ -36,7 +36,7 @@ from isaaclab.utils.images import (
 
 if TYPE_CHECKING:
     from isaaclab.assets import Articulation, RigidObject
-    from isaaclab.sensors import Camera, Imu, JointWrenchSensor, Pva, RayCaster, RayCasterCamera
+    from isaaclab.sensors import Camera, Imu, JointWrenchSensor, Pva, RayCaster, RayCasterCamera, ContactSensor
     from isaaclab.envs import ManagerBasedEnv, ManagerBasedRLEnv
     from instinctlab.motion_reference.motion_reference_manager import MotionReferenceManagerBase
 
@@ -71,7 +71,8 @@ def ref_contact_link_pos(
     robot: Articulation = env.scene[asset_cfg.name]
     motion_reference: MotionReferenceManagerBase = env.scene[motion_ref_cfg.name]
 
-    ref_link_pos_w = motion_reference.reference_frame.link_pos_w[:, 0]
+    link_indices = motion_reference.find_bodies(motion_reference.cfg.link_of_contacts, preserve_order=True)[0]
+    ref_link_pos_w = motion_reference.reference_frame.link_pos_w[:, 0, link_indices]
     root_pos_w = robot.data.root_pos_w.torch    # (N, 3)
     yaw_q = math_utils.yaw_quat(robot.data.root_quat_w.torch)   # (N, 4)
     rel_w = ref_link_pos_w - root_pos_w[:, None, :] # (N, 9, 3)
@@ -114,12 +115,75 @@ def elevation_map_vfloor(
     return torch.cat([elevation_map, height_scan], dim=-1).permute(0, 3, 1, 2).contiguous()
 
 
+def height_scan_leapp(
+        env: ManagerBasedEnv, sensor_cfg: SceneEntityCfg, size: tuple[int, int], offset: float = 0.5
+) -> torch.Tensor:
+    sensor: RayCaster = env.scene.sensors[sensor_cfg.name]
+    # height scan: height = sensor_height - hit_point_z - offset
+    height_scan = sensor.data.pos_w.torch[:, 2:3].unsqueeze(1) - sensor.data.ray_hits_w.torch[..., 2] - offset
+    height_scan = height_scan.reshape(height_scan.shape[0], size[0], size[1]).unsqueeze(-1)
+    elevation_map = sensor.ray_starts.torch.reshape(height_scan.shape[0], size[0], size[1], -1)[..., :2]
+    return torch.cat([elevation_map, height_scan], dim=-1).permute(0, 3, 1, 2).contiguous()
+
+
+def elevation_map(
+    env: ManagerBasedEnv,
+    sensor_cfg: SceneEntityCfg,
+    size: tuple[int, int],
+) -> torch.Tensor:
+    # extract the used quantities (to enable type-hinting)
+    sensor: RayCaster = env.scene.sensors[sensor_cfg.name]
+
+    root_z_w = sensor.data.pos_w.torch[:, 2:3]  # (N, 1)
+    ray_hits_z_w = sensor.data.ray_hits_w.torch[..., 2]   # (N, B)
+    # Z-axis height: height = sensor_height - hit_point_z - offset
+    height_scan = ray_hits_z_w - root_z_w
+    height_scan = height_scan.reshape(height_scan.shape[0], size[0], size[1]).unsqueeze(-1)
+    xy = sensor.ray_starts.torch.reshape(height_scan.shape[0], size[0], size[1], -1)[..., :2]
+
+    return torch.cat([xy, height_scan], dim=-1).permute(0, 3, 1, 2).contiguous()
+
+
 def contact_flags_reference_as_state(
     env: ManagerBasedEnv,
     asset_cfg: SceneEntityCfg = SceneEntityCfg("motion_reference"),
 ):
     motion_reference: MotionReferenceManagerBase = env.scene[asset_cfg.name]
     return motion_reference.reference_frame.link_contact[:, 0]
+
+
+def contact_force_z(env: ManagerBasedRLEnv, sensor_list: list[str]) -> torch.Tensor:
+    contact_flags = []
+    for name in sensor_list:
+        contact_sensor: ContactSensor = env.scene.sensors[name]
+        f_z = contact_sensor.data.normal_force_matrix_w.torch[:, 0, 0, 2]
+        contact_flags.append(f_z)
+    return torch.stack(contact_flags, dim=-1)
+
+
+def contact_pos_w(env: ManagerBasedRLEnv, sensor_list: list[str]) -> torch.Tensor:
+    contact_pos_w = []
+    for name in sensor_list:
+        contact_sensor: ContactSensor = env.scene.sensors[name]
+        f_z = contact_sensor.data.contact_pos_w.torch[:, 0, 0]
+        contact_pos_w.append(f_z)
+    return torch.stack(contact_pos_w, dim=1)
+
+
+def sensor_pose_w(env: ManagerBasedRLEnv, sensor_cfg: SceneEntityCfg) -> torch.Tensor:
+    contact_sensor: ContactSensor = env.scene.sensors[sensor_cfg.name]
+    return contact_sensor.data.pose_w.torch.flatten(1)
+
+
+def clip_progress(
+    env: ManagerBasedRLEnv,
+    reference_cfg: SceneEntityCfg = SceneEntityCfg("motion_reference"),
+) -> torch.Tensor:
+    motion_reference: MotionReferenceManagerBase = env.scene[reference_cfg.name]
+    complete_motion_lengths = motion_reference.complete_motion_lengths
+    start_motion_lengths = complete_motion_lengths - motion_reference.assigned_motion_lengths
+    elapsed = env.episode_length_buf.float() * env.step_dt
+    return ((start_motion_lengths + elapsed) / complete_motion_lengths).clamp(0.0, 1.0).unsqueeze(-1)
 
 
 """

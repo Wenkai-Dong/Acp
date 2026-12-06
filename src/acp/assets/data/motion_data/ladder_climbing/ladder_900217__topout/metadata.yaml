@@ -1,0 +1,6 @@
+motion_files:
+- motion_file: ladder_900217__topout_retargeted.npz
+  terrain_id: 0
+terrains:
+- terrain_file: terrain_0160.stl
+  terrain_id: 0

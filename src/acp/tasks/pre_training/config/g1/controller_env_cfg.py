@@ -21,8 +21,8 @@ from acp.assets.robots.unitree import UNITREE_G1_29DOF_MIMIC_CFG, G1_REFERENCE_C
 from acp.motion_reference import ContactReferenceManagerCfg
 from acp.motion_reference.motion_files.contact_motion_cfg import ContactMotionCfg as ContactMotionCfgBase
 
-from ...deepmimic_env_cfg import (
-    PerceptiveShadowingEnvCfg,
+from ...controller_env_cfg import (
+    ControllerEnvCfg,
 )
 
 G1_CFG = UNITREE_G1_29DOF_MIMIC_CFG
@@ -35,7 +35,8 @@ class ContactMotionCfg(ContactMotionCfgBase):
     path = os.path.expanduser(MOTION_FOLDER)
     metadata_yaml = os.path.expanduser(f"{MOTION_FOLDER}/metadata.yaml")
     max_origins_per_motion = 49
-
+    use_csi = True
+    init_start_phase = 0.9
     ensure_link_below_zero_ground = False
     motion_start_from_middle_range = [0.0, 0.0]
     motion_start_height_offset = 0.0
@@ -70,6 +71,9 @@ motion_reference_cfg = ContactReferenceManagerCfg(
         "left_ankle_roll_link", "right_ankle_roll_link",
         "left_elbow_link", "right_elbow_link",
         "left_wrist_yaw_link", "right_wrist_yaw_link",
+        "torso_link",
+        "left_hip_roll_link", "right_hip_roll_link",
+        "left_shoulder_roll_link", "right_shoulder_roll_link"
     ],
     link_of_contacts=[
         "pelvis",
@@ -100,7 +104,7 @@ motion_reference_cfg = ContactReferenceManagerCfg(
 
 
 @configclass
-class G1PerceptiveShadowingEnvCfg(PerceptiveShadowingEnvCfg):
+class G1ControllerEnvCfg(ControllerEnvCfg):
     """Configuration for the Unitree G1 velocity-tracking environment on rough terrain."""
 
     def __post_init__(self):
@@ -111,11 +115,9 @@ class G1PerceptiveShadowingEnvCfg(PerceptiveShadowingEnvCfg):
         self.scene.motion_reference = motion_reference_cfg
         self.events.reset_robot.params["position_offset"] = backend_preset([0.0, 0.0, 0.0], newton=[0.0, 0.0, 0.0])
         # actions
-        action_joint_order = [n for n in list(G1_CFG.joint_sdk_names) if "wrist" not in n]
+        action_joint_order = list(G1_CFG.joint_sdk_names)
         set_cfg_joint_order(self.actions.joint_pos, action_joint_order)
-        self.actions.joint_pos.scale = {
-            k: v for k, v in UNITREE_G1_29DOF_MIMIC_ACTION_SCALE.items() if "wrist" not in k
-        }
+        self.actions.joint_pos.scale = UNITREE_G1_29DOF_MIMIC_ACTION_SCALE
         # observations
         self.observations.actor_prop_his.joint_pos.params["asset_cfg"] = set_cfg_joint_order(
             SceneEntityCfg("robot"), action_joint_order
@@ -182,6 +184,7 @@ class G1PerceptiveShadowingEnvCfg(PerceptiveShadowingEnvCfg):
 
         # deactivate adaptive sampling and start from the 0.0s of the motion
         MOTION_NAME = list(self.scene.motion_reference.motion_buffers.keys())[0]
+        self.scene.motion_reference.motion_buffers[MOTION_NAME].use_csi = False
         self.scene.motion_reference.motion_buffers[MOTION_NAME].motion_start_from_middle_range = [0.0, 0.0]
         self.scene.motion_reference.motion_buffers[MOTION_NAME].init_start_phase = 0.0
         self.scene.motion_reference.motion_buffers[MOTION_NAME].motion_bin_length_s = None
@@ -203,25 +206,23 @@ class G1PerceptiveShadowingEnvCfg(PerceptiveShadowingEnvCfg):
         # remove some terimation terms
         self.terminations.base_pos_too_far = None
         self.terminations.base_pg_too_far = None
-        self.terminations.link_pos_too_far = None
+        self.terminations.foot_pos_too_far = None
+        self.terminations.base_xy_too_far = None
 
         # remove some randomizations
-        self.events.add_joint_default_pos = None
-        self.events.base_com = None
-        self.events.physics_material = None
-        self.events.push_robot = None
+        self.events.torso_added_mass = None
+        self.events.Leg_link_mass = None
+        self.events.torso_com_offset = None
+        self.events.joint_zero_position_bias = None
+        self.events.joint_armature = None
+        self.events.pd_gains = None
         self.events.reset_robot.params["randomize_pose_range"]["x"] = [0.0] * 2  # (+-0.6)
         self.events.reset_robot.params["randomize_pose_range"]["y"] = [0.0] * 2  # (+-0.6)
         self.events.reset_robot.params["randomize_pose_range"]["z"] = (0.0, 0.0)
         self.events.reset_robot.params["randomize_pose_range"]["roll"] = (0.0, 0.0)
         self.events.reset_robot.params["randomize_pose_range"]["pitch"] = (0.0, 0.0)
         self.events.reset_robot.params["randomize_pose_range"]["yaw"] = (0.0, 0.0)
-        self.events.reset_robot.params["randomize_velocity_range"]["x"] = (0.0, 0.0)
-        self.events.reset_robot.params["randomize_velocity_range"]["y"] = (0.0, 0.0)
-        self.events.reset_robot.params["randomize_velocity_range"]["z"] = (0.0, 0.0)
-        self.events.reset_robot.params["randomize_velocity_range"]["roll"] = (0.0, 0.0)
-        self.events.reset_robot.params["randomize_velocity_range"]["pitch"] = (0.0, 0.0)
-        self.events.reset_robot.params["randomize_velocity_range"]["yaw"] = (0.0, 0.0)
+        self.events.reset_robot.params["randomize_velocity_range"] = {}
         self.events.reset_robot.params["randomize_joint_pos_range"] = (0.0, 0.0)
 
         # add some additional monitor terms

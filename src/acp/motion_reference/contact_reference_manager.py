@@ -41,6 +41,28 @@ class ContactReferenceManagerBase(MotionReferenceManagerBase):
         else:
             return len(self.cfg.link_of_contacts)
 
+    def get_current_motion_type_clip(self, env_ids: torch.Tensor | slice | None = None) -> tuple[torch.Tensor, torch.Tensor]:
+        env_ids = self._resolve_env_ids(env_ids)
+        types = torch.zeros(len(env_ids), dtype=torch.long, device=self.device)
+        clips = torch.zeros(len(env_ids), dtype=torch.long, device=self.device)
+        for name, buffer in self._motion_buffers.items():
+            assignment = self._motion_buffer_assignment[name]
+            mask = (env_ids >= assignment.start) & (env_ids < assignment.stop)
+            if mask.any():
+                t, c = buffer.get_current_motion_type_clip(env_ids[mask])
+                types[mask] = t.to(self.device)
+                clips[mask] = c.to(self.device)
+        return types, clips
+
+    def reset(self, env_ids: torch.Tensor | slice | None = None, env_mask=None):
+        reset_mask = self._resolve_indices_and_mask(env_ids, env_mask)
+        super().reset(env_ids=env_ids, env_mask=reset_mask)
+        self._invalidate_buffers(reset_mask)
+
+    def _initialize_impl(self):
+        super()._initialize_impl()
+        self._invalidate_buffers(self._ALL_ENV_MASK)
+
     def _initialize_motion_buffers(self):
         assert len(self.cfg.motion_buffers) > 0, "At least one motion buffer should be specified."
         for buffer_cfg in self.cfg.motion_buffers.values():

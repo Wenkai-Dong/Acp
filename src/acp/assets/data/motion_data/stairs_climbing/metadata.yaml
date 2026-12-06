@@ -11,6 +11,10 @@ motion_files:
   terrain_id: 3
 - motion_file: stairs_climbing_up_start_R_002__A300/stairs_climbing_up_start_R_002__A300_soma.csv
   terrain_id: 4
+- motion_file: BEI_Going_Down_Stairs_Steps_00075/BEI_Going_Down_Stairs_Steps_00075_retargeted.npz
+  terrain_id: 5
+- motion_file: stairs__stairs_up_010003/stairs__stairs_up_010003_retargeted.npz
+  terrain_id: 6
 terrains:
 - terrain_file: stairs_climbing_down_loop_R_001__A300/stairs_climbing_down_loop_R_001__A300.stl
   terrain_id: 0
@@ -22,3 +26,8 @@ terrains:
   terrain_id: 3
 - terrain_file: stairs_climbing_up_start_R_002__A300/stairs_climbing_up_start_R_002__A300.stl
   terrain_id: 4
+- terrain_file: BEI_Going_Down_Stairs_Steps_00075/terrain_0498.stl
+  terrain_id: 5
+- terrain_file: stairs__stairs_up_010003/terrain_0034.stl
+  terrain_id: 6
+

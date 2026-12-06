@@ -18,3 +18,5 @@ class ContactMotionCfg(TerrainMotionCfg):
     class_type: type | str = "{DIR}.contact_motion:ContactMotion"
 
     init_start_phase: float = 0.9
+
+    use_csi: bool = False

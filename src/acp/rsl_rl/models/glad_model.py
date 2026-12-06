@@ -41,7 +41,6 @@ class GLADModel(MLPModel):
         pos_cfg: dict[str, dict] | dict[str, Any] | None = None,
         est_cfg: dict[str, dict] | dict[str, Any] | None = None,
         mha_cfg: dict[str, dict] | dict[str, Any] | None = None,
-        init_weights: float | tuple[float] = 2**0.5,
     ) -> None:
         # Resolve observation groups and dimensions
         self.obs_set = obs_set
@@ -60,12 +59,10 @@ class GLADModel(MLPModel):
             # Create Velocity Estimators for each history observation
             ests = {}
             for idx, obs_group in enumerate(self.obs_groups_his):
-                est_init = est_cfg[obs_group].pop("init_weights", None)
                 ests[obs_group] = nn.Sequential(
                     nn.Flatten(start_dim=1),
                     MLP(input_dim=self.obs_dims_his[idx] * self.obs_channels_his[idx], **est_cfg[obs_group])
                 )
-                ests[obs_group][-1].init_weights(est_init)
 
         # Create or validate CNN encoders
         if cnns is not None:
@@ -90,7 +87,6 @@ class GLADModel(MLPModel):
                     input_channels=self.obs_channels_2d[idx],
                     **cnn_cfg[obs_group],
                 )
-                cnns[obs_group].init_weights()
 
         # Compute latent dimension of the CNNs
         self.cnn_latent_channels = 0
@@ -106,9 +102,8 @@ class GLADModel(MLPModel):
             hidden_dims,
             activation,
             obs_normalization,
-            distribution_cfg,
+            distribution_cfg=distribution_cfg,
         )
-        self.mlp.init_weights(init_weights)
 
         # Register CNN encoders
         if isinstance(cnns, nn.ModuleDict):
@@ -144,7 +139,11 @@ class GLADModel(MLPModel):
     ) -> torch.Tensor:
         """Build the model latent by combining (optional) normalized 1D and CNN-encoded 2D observation groups."""
         # Select 1D observation groups and normalize
-        latent_1d = super().get_latent(obs)
+        if self.obs_groups:
+            latent_1d = super().get_latent(obs)
+        else:
+            raw_1d = torch.cat([obs[obs_group][:, -1, :] for obs_group in self.obs_groups_his], dim=-1)
+            latent_1d = self.obs_normalizer(raw_1d)
         # Estimate Velocity
         if "actor" in self.obs_set:
             latent_est = self.est_vel(obs).detach()
@@ -225,6 +224,8 @@ class GLADModel(MLPModel):
         self.obs_channels_his = obs_channels_his
         self.obs_groups_his = obs_groups_his
         # Return active 1D observation groups and dimension for parent class
+        if obs_dim_1d == 0 and obs_dims_his:
+            obs_dim_1d = sum(obs_dims_his)
         return obs_groups_1d, obs_dim_1d
 
     def _get_latent_dim(self) -> int:

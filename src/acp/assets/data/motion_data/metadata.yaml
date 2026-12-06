@@ -69,22 +69,46 @@ motion_files:
   terrain_id: 20
 - motion_file: stairs_climbing/stairs_climbing_up_start_R_002__A300/stairs_climbing_up_start_R_002__A300_soma.csv
   terrain_id: 21
+- motion_file: stairs_climbing/BEI_Going_Down_Stairs_Steps_00075/BEI_Going_Down_Stairs_Steps_00075_retargeted.npz
+  terrain_id: 22
+- motion_file: stairs_climbing/stairs__stairs_up_010003/stairs__stairs_up_010003_retargeted.npz
+  terrain_id: 23
 - motion_file: vault/vault_over_R_001__A533/vault_over_R_001__A533_retargeted.npz
-  terrain_id: 22
+  terrain_id: 24
 - motion_file: vault/vault_over_R_001__A533_M/vault_over_R_001__A533_M_retargeted.npz
-  terrain_id: 22
+  terrain_id: 24
 - motion_file: vault/vault_over_R_003__A533/vault_over_R_003__A533_retargeted.npz
-  terrain_id: 23
+  terrain_id: 25
 - motion_file: vault/vault_over_R_003__A533_M/vault_over_R_003__A533_M_retargeted.npz
-  terrain_id: 23
+  terrain_id: 25
+- motion_file: vault/EEI_Lazy_Flip_00053/EEI_Lazy_Flip_00053_retargeted.npz
+  terrain_id: 26
+- motion_file: vault/EEI_Two_Hand_Vault_00001/EEI_Two_Hand_Vault_00001_retargeted.npz
+  terrain_id: 27
+- motion_file: vault/jump_over_obstacle_0_75m_R_103__A416/jump_over_obstacle_0_75m_R_103__A416_retargeted.npz
+  terrain_id: 28
+- motion_file: vault/monkey_jump_002__A415/monkey_jump_002__A415_retargeted.npz
+  terrain_id: 29
+- motion_file: vault/vault__ladder_470_003110/vault__ladder_470_003110_retargeted.npz
+  terrain_id: 30
 - motion_file: walk/walk1_subject1_0/walk1_subject1_0_retargeted.npz
-  terrain_id: 24
+  terrain_id: 31
 - motion_file: walk/walk1_subject1_1/walk1_subject1_1_retargeted.npz
-  terrain_id: 24
+  terrain_id: 31
 - motion_file: walk/walk1_subject1_2/walk1_subject1_2_retargeted.npz
-  terrain_id: 24
+  terrain_id: 31
 - motion_file: walk/walk1_subject1_3/walk1_subject1_3_retargeted.npz
-  terrain_id: 24
+  terrain_id: 31
+- motion_file: ladder_climbing/ladder__ladder_65_zc2_v01/ladder__ladder_65_zc2_v01_retargeted.npz
+  terrain_id: 32
+- motion_file: ladder_climbing/ladder_48__variety_level_115000/ladder_48__variety_level_115000_retargeted.npz
+  terrain_id: 33
+- motion_file: ladder_climbing/ladder_52__variety_level_115006/ladder_52__variety_level_115006_retargeted.npz
+  terrain_id: 34
+- motion_file: ladder_climbing/ladder_900145__topout/ladder_900145__topout_retargeted.npz
+  terrain_id: 35
+- motion_file: ladder_climbing/ladder_900217__topout/ladder_900217__topout_retargeted.npz
+  terrain_id: 36
 terrains:
 - terrain_file: ame/beams/beams.stl
   terrain_id: 0
@@ -130,10 +154,34 @@ terrains:
   terrain_id: 20
 - terrain_file: stairs_climbing/stairs_climbing_up_start_R_002__A300/stairs_climbing_up_start_R_002__A300.stl
   terrain_id: 21
-- terrain_file: vault/vault_over_R_001__A533/box_R_001__A533.stl
+- terrain_file: stairs_climbing/BEI_Going_Down_Stairs_Steps_00075/terrain_0498.stl
   terrain_id: 22
-- terrain_file: vault/vault_over_R_003__A533/box_R_003__A533.stl
+- terrain_file: stairs_climbing/stairs__stairs_up_010003/terrain_0034.stl
   terrain_id: 23
-- terrain_file: get_up/flat.stl
+- terrain_file: vault/vault_over_R_001__A533/box_R_001__A533.stl
   terrain_id: 24
+- terrain_file: vault/vault_over_R_003__A533/box_R_003__A533.stl
+  terrain_id: 25
+- terrain_file: vault/EEI_Lazy_Flip_00053/terrain_0566.stl
+  terrain_id: 26
+- terrain_file: vault/EEI_Two_Hand_Vault_00001/terrain_0206.stl
+  terrain_id: 27
+- terrain_file: vault/jump_over_obstacle_0_75m_R_103__A416/terrain_1066.stl
+  terrain_id: 28
+- terrain_file: vault/monkey_jump_002__A415/terrain_1070.stl
+  terrain_id: 29
+- terrain_file: vault/vault__ladder_470_003110/terrain_0131.stl
+  terrain_id: 30
+- terrain_file: get_up/flat.stl
+  terrain_id: 31
+- terrain_file: ladder_climbing/ladder__ladder_65_zc2_v01/terrain_0570.stl
+  terrain_id: 32
+- terrain_file: ladder_climbing/ladder_48__variety_level_115000/terrain_0572.stl
+  terrain_id: 33
+- terrain_file: ladder_climbing/ladder_52__variety_level_115006/terrain_0092.stl
+  terrain_id: 34
+- terrain_file: ladder_climbing/ladder_900145__topout/terrain_0427.stl
+  terrain_id: 35
+- terrain_file: ladder_climbing/ladder_900217__topout/terrain_0160.stl
+  terrain_id: 36
 

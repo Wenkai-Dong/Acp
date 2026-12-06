@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING, Literal
 import torch
 
 from isaaclab.utils import configclass
-from isaaclab.utils.noise import UniformNoiseCfg
+from isaaclab.utils.noise import UniformNoiseCfg, GaussianNoiseCfg
 
 if TYPE_CHECKING:
     from .noise_model import NoiseModel, NoiseModelWithAdditiveBias
@@ -29,5 +29,11 @@ class GoalRotUniformNoiseCfg(UniformNoiseCfg):
     """Configuration for a additive uniform noise term."""
 
     func: str = "{DIR}.noise_model:goal_rot_uniform_noise"
+
+@configclass
+class ExteroceptionGaussianNoiseCfg(GaussianNoiseCfg):
+    """Configuration for a additive uniform noise term."""
+
+    func: str = "{DIR}.noise_model:exteroception_gaussian_noise"
 
 

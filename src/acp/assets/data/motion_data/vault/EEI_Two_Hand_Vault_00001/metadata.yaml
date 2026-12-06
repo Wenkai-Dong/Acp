@@ -1,0 +1,6 @@
+motion_files:
+- motion_file: EEI_Two_Hand_Vault_00001_retargeted.npz
+  terrain_id: 0
+terrains:
+- terrain_file: terrain_0206.stl
+  terrain_id: 0

@@ -87,6 +87,8 @@ class StartPhaseWeighting(ManagerTermBase):
             raise ValueError("No env_ids")
 
         env_ids = env_ids[env.episode_length_buf[env_ids] > 0]
+        bad_reset = env.termination_manager.get_term("illegal_reset_contact")[env_ids]
+        env_ids = env_ids[~bad_reset]
         if len(env_ids) == 0:
             return None
 
@@ -113,3 +115,19 @@ class StartPhaseWeighting(ManagerTermBase):
             "start_phase_max": motion_buffer.start_phase.max().item(),
             "ratio_at_phase_0": (motion_buffer.start_phase <= 0.0).float().mean().item(),
         }
+
+
+def contact_reward_annealing(
+    env: ManagerBasedRLEnv,
+    env_ids: Sequence[int],
+    num_steps_per_env: int,
+    u_rew: int,
+    u_obs: int,
+    n_ann: int,
+    iter_offset: int = 0,
+):
+    u = env.common_step_counter // num_steps_per_env + iter_offset
+    env.eta_rew = min(max((u - u_rew) / n_ann, 0.0), 1.0)
+    env.eta_obs = min(max((u - u_obs) / n_ann, 0.0), 1.0)
+    return {"u": float(u), "eta_rew": env.eta_rew, "eta_obs": env.eta_obs}
+

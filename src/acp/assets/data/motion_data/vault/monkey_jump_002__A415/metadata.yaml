@@ -1,0 +1,6 @@
+motion_files:
+- motion_file: monkey_jump_002__A415_retargeted.npz
+  terrain_id: 0
+terrains:
+- terrain_file: terrain_1070.stl
+  terrain_id: 0

@@ -223,8 +223,8 @@ class ObservationsCfg:
 
         # observation terms (order preserved)
         height_scan = ObsTerm(
-            func=mdp.elevation_map_vfloor,
-            params={"sensor_cfg": SceneEntityCfg("actor_height_scanner"), "size": (13, 18), "offset": 0.825, "z_noise": 0.05},
+            func=mdp.height_scan_leapp,
+            params={"sensor_cfg": SceneEntityCfg("actor_height_scanner"), "size": (13, 18), "offset": 0.825},
             clip=(-2.0, 2.0),
         )
 
@@ -270,7 +270,7 @@ class ObservationsCfg:
 
         # observation terms (order preserved)
         height_scan = ObsTerm(
-            func=mdp.elevation_map,
+            func=mdp.elevation_map_vfloor,
             params={"sensor_cfg": SceneEntityCfg("critic_height_scanner"), "size": (13, 18), "offset": 0.825, "z_noise": 0.0},
             clip=(-2.0, 2.0),
         )
@@ -567,7 +567,7 @@ class VelocityEnvCfg(ManagerBasedRLEnvCfg):
         # obs
         self.observations.actor.enable_corruption = False
         self.observations.actor_history.enable_corruption = False
-        self.observations.actor_map = ObservationsCfg.CriticMapCfg()
+        # self.observations.actor_map = ObservationsCfg.CriticMapCfg()
         # Terminations Settings
         self.terminations.success = DoneTerm(func=mdp.subterrain_out_of_bounds, params={"distance_buffer": 0.0})
         self.curriculum.terrain_levels = None

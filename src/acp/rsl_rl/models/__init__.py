@@ -5,4 +5,8 @@
 
 """Neural models for the learning algorithm."""
 
+from .glad_model import GLADModel
 
+__all__ = [
+    "GLADModel",
+]
