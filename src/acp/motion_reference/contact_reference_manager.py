@@ -112,7 +112,7 @@ class ContactReferenceManagerBase(MotionReferenceManagerBase):
 class ContactReferenceManager(MotionReferenceManager):
     """Construct the motion-reference manager for the active physics backend."""
 
-    def __new__(cls, cfg: MotionReferenceManagerCfg):
+    def __new__(cls, cfg: MotionReferenceManagerCfg, *args, **kwargs):
         return create_backend_component(
             cfg,
             {
@@ -120,4 +120,6 @@ class ContactReferenceManager(MotionReferenceManager):
                 "ovphysx": "acp.motion_reference.ovphysx:OvPhysxContactReferenceManager",
                 "newton": "acp.motion_reference.newton:NewtonContactReferenceManager",
             },
+            *args,
+            **kwargs,
         )

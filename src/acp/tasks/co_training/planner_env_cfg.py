@@ -5,55 +5,15 @@
 
 """Base configuration for the velocity-tracking locomotion environments on rough terrain."""
 
-import math
-from dataclasses import MISSING
-
-import instinctlab.envs.mdp as instinct_mdp
-from instinctlab.envs.manager_based_rl_env_cfg import InstinctLabRLEnvCfg
-from instinctlab.monitors import MonitorTermCfg as MonitorTerm
-from instinctlab.motion_reference import MotionReferenceManagerCfg
-from instinctlab.terrains.terrain_generator_cfg import FiledTerrainGeneratorCfg
-from instinctlab.terrains.terrain_importer_cfg import TerrainImporterCfg
-from instinctlab.terrains.trimesh import MotionMatchedTerrainCfg
-
-import isaaclab.sim as sim_utils
-from isaaclab.assets import ArticulationCfg, AssetBaseCfg
-
-# from isaaclab.envs import ManagerBasedRLEnvCfg
 from isaaclab.managers import CurriculumTermCfg as CurrTerm
-from isaaclab.managers import EventTermCfg as EventTerm
 from isaaclab.managers import ObservationGroupCfg as ObsGroup
 from isaaclab.managers import ObservationTermCfg as ObsTerm
 from isaaclab.managers import RewardTermCfg as RewTerm
-from isaaclab.managers import SceneEntityCfg, RecorderManagerBaseCfg
-from isaaclab.managers import TerminationTermCfg as DoneTerm
-from isaaclab.physics import PhysxAutoCfg
-from isaaclab.scene import InteractiveSceneCfg
+from isaaclab.managers import SceneEntityCfg
 from isaaclab.sensors import ContactSensorCfg, RayCasterCfg, patterns
-from isaaclab.sensors import ContactSensorCfg
-from isaaclab.sim import SimulationCfg
-
-# from isaaclab.terrains import TerrainImporterCfg
-# from isaaclab.terrains.config.rough import ROUGH_TERRAINS_CFG
-from isaaclab.utils import configclass
-from isaaclab.utils.assets import ISAAC_NUCLEUS_DIR, ISAACLAB_NUCLEUS_DIR
-from isaaclab.utils.noise import UniformNoiseCfg as Unoise
-from isaaclab_newton.physics import (
-    KaminoPADMMSolverCfg,
-    MJWarpSolverCfg,
-    NewtonCfg,
-    NewtonCollisionPipelineCfg,
-    NewtonShapeCfg,
-)
-from isaaclab_ov.physics import OvPhysxCfg
-from isaaclab_physx.physics import PhysxCfg
-
-from isaaclab_tasks.utils import PresetCfg
+from isaaclab.utils import configclass, replace
 
 from acp.envs import mdp
-from acp.envs.mdp import ContactRecorderManagerCfg
-from acp.utils.noise import ContactLabelUniformNoiseCfg as ContactLabelUnoise
-from acp.utils.noise import GoalRotUniformNoiseCfg as GoalRotUnoise
 from acp.utils.noise import ExteroceptionGaussianNoiseCfg as ExteroceptionGanoise
 from acp.tasks.pre_training.controller_env_cfg import ControllerEnvCfg, EventsCfg, RewardsCfg, ObservationsCfg, MySceneCfg
 from acp.tasks.co_training.config.g1.agents.rsl_rl_ppo_cfg import NUM_STEPS_PER_ENV

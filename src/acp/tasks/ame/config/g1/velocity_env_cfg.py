@@ -6,6 +6,18 @@
 import math
 from dataclasses import MISSING
 
+from isaaclab_neural.physics import NeRDSolverCfg
+from isaaclab_newton.physics import (
+    KaminoSCCCfg,
+    KaminoSCCSolverCfg,
+    MJWarpSolverCfg,
+    NewtonCfg,
+    NewtonCollisionPipelineCfg,
+    NewtonShapeCfg,
+    SteelSolverCfg,
+)
+from isaaclab_ov.physics import OvPhysxCfg
+
 import isaaclab.sim as sim_utils
 from isaaclab.assets import ArticulationCfg, AssetBaseCfg
 from isaaclab.envs import ManagerBasedRLEnvCfg
@@ -17,34 +29,21 @@ from isaaclab.managers import RecorderManagerBaseCfg
 from isaaclab.managers import RewardTermCfg as RewTerm
 from isaaclab.managers import SceneEntityCfg
 from isaaclab.managers import TerminationTermCfg as DoneTerm
-from isaaclab.physics import PhysxAutoCfg
 from isaaclab.scene import InteractiveSceneCfg
 from isaaclab.sensors import ContactSensorCfg, RayCasterCfg, patterns
 from isaaclab.sim import SimulationCfg
 from isaaclab.terrains import TerrainImporterCfg
-from isaaclab.utils import configclass
+from isaaclab.utils import configclass, replace
 from isaaclab.utils.assets import ISAAC_NUCLEUS_DIR, ISAACLAB_NUCLEUS_DIR
 from isaaclab.utils.noise import UniformNoiseCfg as Unoise
-from isaaclab_newton.physics import (
-    KaminoPADMMSolverCfg,
-    MJWarpSolverCfg,
-    NewtonCfg,
-    NewtonCollisionPipelineCfg,
-    NewtonShapeCfg,
-)
-from isaaclab_ov.physics import OvPhysxCfg
-from isaaclab_physx.physics import PhysxCfg
+from isaaclab.visualizers import TrackingCameraCfg, VisualizerCfg
 
 from isaaclab_tasks.utils import PresetCfg
 
-from acp.envs import mdp
-
-##
-# Pre-defined configs
-##
 from acp.assets.robots.unitree import UNITREE_G1_29DOF_Physx_CFG
-from acp.terrains.config.rough import ACP_TERRAINS_CFG  # isort: skip
+from acp.envs import mdp
 from acp.envs.mdp import ContactRecorderManagerCfg
+from acp.terrains.config.rough import ACP_TERRAINS_CFG  # isort: skip
 
 
 ##
@@ -67,9 +66,8 @@ class RecordersCfg(PresetCfg):
 class RoughPhysicsCfg(PresetCfg):
     """Shared backend presets for locomotion velocity environments."""
 
-    isaacsim_physx = PhysxCfg(gpu_max_rigid_patch_count=10 * 2**15)
     ovphysx = OvPhysxCfg(gpu_max_rigid_patch_count=10 * 2**15)
-    physx = PhysxAutoCfg(isaacsim_physx=isaacsim_physx, ovphysx=ovphysx)
+    physx = ovphysx
     newton_mjwarp = NewtonCfg(
         solver_cfg=MJWarpSolverCfg(
             njmax=1000,
@@ -84,7 +82,27 @@ class RoughPhysicsCfg(PresetCfg):
         debug_mode=False,
         default_shape_cfg=NewtonShapeCfg(margin=0.0, ke=160000.0, kd=1100.0),
     )
-    newton_kamino = NewtonCfg(solver_cfg=KaminoPADMMSolverCfg(max_contacts_per_world=64))
+    newton_nerd = replace(newton_mjwarp, solver_cfg=NeRDSolverCfg(articulation="{ENV_REGEX_NS}/Robot"), num_substeps=1)
+    newton_steel = NewtonCfg(
+        solver_cfg=SteelSolverCfg(
+            update_mass_matrix_interval=2,
+            enable_joint_limits=True,
+            contact_friction_gap_max=0.02,
+            articulation_constraint_max=192,
+            free_body_constraint_max=32,
+        ),
+        collision_cfg=NewtonCollisionPipelineCfg(max_triangle_pairs=12_000_000),
+        num_substeps=2,
+        default_shape_cfg=NewtonShapeCfg(margin=0.01, ke=160000.0, kd=1100.0),
+    )
+    newton_kamino = NewtonCfg(
+        solver_cfg=KaminoSCCSolverCfg(
+            max_contacts_per_world=64,
+            sparse_jacobian=True,
+            sparse_dynamics=True,
+            dynamics_solver_cfg=KaminoSCCCfg(bilateral_solver_type="LLTBRCM"),
+        )
+    )
     default = newton_mjwarp
 
 

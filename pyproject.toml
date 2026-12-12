@@ -18,7 +18,7 @@ authors = [
 ]
 requires-python = ">=3.12,<3.13"
 dependencies = [
-    "isaaclab-dev",
+    "isaaclab-dev[rsl-rl]",
     "instinctlab",
     "wandb<=0.28.1",
 ]
@@ -29,13 +29,16 @@ acp = "acp.tasks"
 [project.optional-dependencies]
 all = ["isaaclab-dev[all]"]
 dev = ["isaaclab-dev[dev]"]
+fovi = ["isaaclab-dev[fovi]"]
 importers = ["isaaclab-dev[importers]"]
-isaacsim = ["isaaclab-dev[isaacsim]"]
 leapp = ["isaaclab-dev[leapp]"]
 mimic = ["isaaclab-dev[mimic]"]
+newton-neural = ["isaaclab-dev[newton-neural]"]
+optix = ["isaaclab-dev[optix]"]
 ov = ["isaaclab-dev[ov]"]
 ovphysx = ["isaaclab-dev[ovphysx]"]
 ovrtx = ["isaaclab-dev[ovrtx]"]
+ovxr = ["isaaclab-dev[ovxr]"]
 rerun = ["isaaclab-dev[rerun]"]
 rl-games = ["isaaclab-dev[rl-games]"]
 rlinf = ["isaaclab-dev[rlinf]"]
@@ -63,22 +66,26 @@ environments = [
     "sys_platform == 'win32' and platform_machine == 'AMD64'",
 ]
 override-dependencies = [
+    "websockets>=17.3",
     "numpy>=2",
     "mujoco~=4.1.0",
     "mujoco-warp~=4.1.0",
-    "newton[sim] @ git+https://github.com/newton-physics/newton.git@838ddf544927333559af894dfba0edb1a9efba04",
-    "newton-usd-schemas>=0.8.0",
+    "newton[sim] @ git+https://github.com/newton-physics/newton.git@7fe30483f6136c5dcc8065f70ff6585f8e09a5d4 ; extra != 'optix'",
+    "newton[sim,optix] @ git+https://github.com/newton-physics/newton.git@7fe30483f6136c5dcc8065f70ff6585f8e09a5d4 ; extra == 'optix'",
+    "newton-usd-schemas>=0.9.0",
     "usd-exchange==3.0.1",
     "usd-optimize~=1.3.1",
+    "urdf-usd-converter==0.3.4",
+    "mujoco-usd-converter==0.11.0",
     "torch==2.11.0",
     "torchvision==0.26.0",
     "fsspec>=2026.6.0",
-    "packaging>=20,<27",
+    "packaging>=26.3,<27",
     "urllib3>=2.8.0",
-    "urdf-usd-converter==0.3.4",
-    "mujoco-usd-converter==0.11.0",
     "scipy>=1.18.0",
-    "websockets>=17.3",
+    "pillow>=13.0.0",
+    "aiohttp>=3.14.5",
+    "yarl>=1.25.1",
 ]
 
 [tool.uv.sources]
@@ -88,20 +95,25 @@ override-dependencies = [
 "isaaclab-contrib" = { path = "../isaaclab/IsaacLab/source/isaaclab_contrib", editable = true }
 "isaaclab-dev" = { path = "../isaaclab/IsaacLab", editable = true }
 "isaaclab-experimental" = { path = "../isaaclab/IsaacLab/source/isaaclab_experimental", editable = true }
+"isaaclab-fovi" = { path = "../isaaclab/IsaacLab/source/isaaclab_fovi", editable = true }
+"isaaclab-isaacsim" = { path = "../isaaclab/IsaacLab/source/isaaclab_isaacsim", editable = true }
 "isaaclab-mimic" = { path = "../isaaclab/IsaacLab/source/isaaclab_mimic", editable = true }
+"isaaclab-neural" = { path = "../isaaclab/IsaacLab/source/isaaclab_neural", editable = true }
 "isaaclab-newton" = { path = "../isaaclab/IsaacLab/source/isaaclab_newton", editable = true }
 "isaaclab-ov" = { path = "../isaaclab/IsaacLab/source/isaaclab_ov", editable = true }
-"isaaclab-isaacsim" = { path = "../isaaclab/IsaacLab/source/isaaclab_isaacsim", editable = true }
 "isaaclab-ppisp" = { path = "../isaaclab/IsaacLab/source/isaaclab_ppisp", editable = true }
 "isaaclab-rl" = { path = "../isaaclab/IsaacLab/source/isaaclab_rl", editable = true }
 "isaaclab-tasks" = { path = "../isaaclab/IsaacLab/source/isaaclab_tasks", editable = true }
 "isaaclab-tasks-experimental" = { path = "../isaaclab/IsaacLab/source/isaaclab_tasks_experimental", editable = true }
 "isaaclab-teleop" = { path = "../isaaclab/IsaacLab/source/isaaclab_teleop", editable = true }
 "isaaclab-visualizers" = { path = "../isaaclab/IsaacLab/source/isaaclab_visualizers", editable = true }
-"omniverseclient" = { index = "pypi-public" }
+"leapp" = { index = "pypi-public" }
+"newton-neural" = { index = "pypi-public" }
 "ovphysx" = { index = "pypi-public" }
 "ovrtx" = { index = "pypi-public" }
 "ovstage" = { index = "pypi-public" }
+"ovstorage" = { index = "pypi-public" }
+"physx-usd-schemas" = { index = "pypi-public" }
 "torch" = { index = "pytorch-cu130" }
 "torchvision" = { index = "pytorch-cu130" }
 
@@ -130,7 +142,7 @@ section-order = [
 ]
 
 [tool.ruff.lint.isort.sections]
-isaaclab = ["isaaclab", "isaaclab_newton", "isaaclab_ov", "isaaclab_physx"]
+isaaclab = ["isaaclab", "isaaclab_newton", "isaaclab_ov", "isaaclab_isaacsim"]
 "isaaclab-rl" = ["isaaclab_rl"]
 "isaaclab-tasks" = ["isaaclab_tasks"]
 "isaaclab-assets" = ["isaaclab_assets"]
@@ -155,7 +167,6 @@ markers = [
     "unit: test exercises isolated logic and does not launch the simulator",
     "integration: test drives the simulator/scene/environment end-to-end",
     "smoke: tests for core installation, task, and RL functionality",
-    "kitless: test must pass inside the Kit-less container, which has no Isaac Sim runtime",
 ]
 
 [tool.codespell]
