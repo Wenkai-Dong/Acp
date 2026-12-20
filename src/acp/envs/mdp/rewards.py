@@ -247,9 +247,9 @@ def track_contact_label(
 
     link_indices = contact_sensor.find_sensors(motion_reference.cfg.link_of_contacts, preserve_order=True)[0]
     contact_label = motion_reference.reference_frame.link_contact[:, 0]
-    # check if contact force is above threshold
-    net_contact_forces = contact_sensor.data.net_normal_forces_w_history.torch[:, :, link_indices]
-    is_contact = (torch.max(net_contact_forces[..., 2], dim=1)[0] > 1.0)
+    # [N, H, 9, F, 3] -> 对 filter 维求和得到 [N, H, 9, 3] 纯地形法向力
+    terrain_forces = contact_sensor.data.force_matrix_w_history.torch[:, :, link_indices].sum(dim=-2)
+    is_contact = torch.max(terrain_forces[..., 2].abs(), dim=1)[0] > 1.0
 
     reward = torch.sum(is_contact * (2 * contact_label -1), dim=-1) / 9.0  # (batch_size,)
     return reward * (1.0 - getattr(env, "eta_rew", 0.0))

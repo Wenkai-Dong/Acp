@@ -15,6 +15,7 @@ NUM_STEPS_PER_ENV = 24
 
 @configclass
 class G1CoTrainingPPORunnerCfg(RslRlOnPolicyRunnerCfg):
+    init_at_random_ep_len = False
     check_for_nan = False
     num_steps_per_env = NUM_STEPS_PER_ENV
     max_iterations = 50000
@@ -42,7 +43,7 @@ class G1CoTrainingPPORunnerCfg(RslRlOnPolicyRunnerCfg):
         clip_param=0.2,
         entropy_coef=0.005,
         num_learning_epochs=5,
-        num_mini_batches=4,
+        num_mini_batches=8,
         learning_rate=1.0e-4,
         schedule="adaptive",
         gamma=0.99,
@@ -53,7 +54,7 @@ class G1CoTrainingPPORunnerCfg(RslRlOnPolicyRunnerCfg):
             model=RslRlCNNModelCfg(
                 class_name="acp.rsl_rl.extensions.learned_contact:ContactPlannerModel",
                 hidden_dims=[512, 512, 512],
-                activation="elu",
+                activation="relu",
                 obs_normalization=True,
                 cnn_cfg=RslRlCNNModelCfg.CNNCfg(
                     output_channels=[16, 48],

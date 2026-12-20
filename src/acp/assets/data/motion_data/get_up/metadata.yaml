@@ -1,27 +1,11 @@
 motion_files:
-- motion_file: fallAndGetUp1_subject1_02/fallAndGetUp1_subject1_02_retargeted.npz
+- motion_file: ground_recovery__DB_Fall_and_Fall_Recovery_00158/ground_recovery__DB_Fall_and_Fall_Recovery_00158_retargeted.npz
   terrain_id: 0
-- motion_file: fallAndGetUp1_subject1_03/fallAndGetUp1_subject1_03_retargeted.npz
+- motion_file: ground_recovery__DB_Fall_and_Fall_Recovery_00226/ground_recovery__DB_Fall_and_Fall_Recovery_00226_retargeted.npz
   terrain_id: 0
-- motion_file: fallAndGetUp1_subject1_05/fallAndGetUp1_subject1_05_retargeted.npz
+- motion_file: ground_recovery__DB_Fall_and_Fall_Recovery_00315/ground_recovery__DB_Fall_and_Fall_Recovery_00315_retargeted.npz
   terrain_id: 0
-- motion_file: fallAndGetUp1_subject1_06/fallAndGetUp1_subject1_06_retargeted.npz
-  terrain_id: 0
-- motion_file: fallAndGetUp1_subject1_07/fallAndGetUp1_subject1_07_retargeted.npz
-  terrain_id: 0
-- motion_file: fallAndGetUp1_subject1_08/fallAndGetUp1_subject1_08_retargeted.npz
-  terrain_id: 0
-- motion_file: fallAndGetUp1_subject1_10/fallAndGetUp1_subject1_10_retargeted.npz
-  terrain_id: 0
-- motion_file: fallAndGetUp1_subject1_11/fallAndGetUp1_subject1_11_retargeted.npz
-  terrain_id: 0
-- motion_file: fallAndGetUp1_subject1_12/fallAndGetUp1_subject1_12_retargeted.npz
-  terrain_id: 0
-- motion_file: fallAndGetUp1_subject1_14/fallAndGetUp1_subject1_14_retargeted.npz
-  terrain_id: 0
-- motion_file: fallAndGetUp1_subject1_15/fallAndGetUp1_subject1_15_retargeted.npz
-  terrain_id: 0
-- motion_file: fallAndGetUp1_subject1_16/fallAndGetUp1_subject1_16_retargeted.npz
+- motion_file: ground_recovery__DB_Fall_and_Fall_Recovery_00382/ground_recovery__DB_Fall_and_Fall_Recovery_00382_retargeted.npz
   terrain_id: 0
 terrains:
 - terrain_file: flat.stl

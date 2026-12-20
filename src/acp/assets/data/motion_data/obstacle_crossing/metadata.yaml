@@ -1,0 +1,26 @@
+motion_files:
+- motion_file: D0429_PKO004_trapezoid_obstacle_lowest_05_Sk00_047/D0429_PKO004_trapezoid_obstacle_lowest_05_Sk00_047_retargeted.npz
+  terrain_id: 0
+- motion_file: D0429_PKO001_rectangular_obstacle_low_05_Sk00_004/D0429_PKO001_rectangular_obstacle_low_05_Sk00_004_retargeted.npz
+  terrain_id: 1
+- motion_file: D0429_PKO001_rectangular_obstacle_low_02_Sk00_001/D0429_PKO001_rectangular_obstacle_low_02_Sk00_001_retargeted.npz
+  terrain_id: 2
+- motion_file: D0429_PKO002_rectangular_obstacle_medium_08_Sk00_019/D0429_PKO002_rectangular_obstacle_medium_08_Sk00_019_retargeted.npz
+  terrain_id: 3
+- motion_file: D0429_PKO003_rectangular_obstacle_high_6_Sk00_031/D0429_PKO003_rectangular_obstacle_high_6_Sk00_031_retargeted.npz
+  terrain_id: 4
+- motion_file: D0429_PKO007_trapezoid_obstacle_high_11_Sk00_067/D0429_PKO007_trapezoid_obstacle_high_11_Sk00_067_retargeted.npz
+  terrain_id: 5
+terrains:
+- terrain_file: D0429_PKO004_trapezoid_obstacle_lowest_05_Sk00_047/terrain_0617.stl
+  terrain_id: 0
+- terrain_file: D0429_PKO001_rectangular_obstacle_low_05_Sk00_004/terrain_0584.stl
+  terrain_id: 1
+- terrain_file: D0429_PKO001_rectangular_obstacle_low_02_Sk00_001/terrain_0581.stl
+  terrain_id: 2
+- terrain_file: D0429_PKO002_rectangular_obstacle_medium_08_Sk00_019/terrain_0598.stl
+  terrain_id: 3
+- terrain_file: D0429_PKO003_rectangular_obstacle_high_6_Sk00_031/terrain_0610.stl
+  terrain_id: 4
+- terrain_file: D0429_PKO007_trapezoid_obstacle_high_11_Sk00_067/terrain_0632.stl
+  terrain_id: 5

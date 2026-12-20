@@ -1,0 +1,6 @@
+motion_files:
+- motion_file: vault__roll_000102_retargeted.npz
+  terrain_id: 0
+terrains:
+- terrain_file: terrain_0006.stl
+  terrain_id: 0

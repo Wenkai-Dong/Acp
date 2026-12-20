@@ -1,6 +1,6 @@
 from isaaclab.utils import configclass
 
-from acp.assets.robots.unitree import G1_REFERENCE_CFG
+from acp.assets.robots.unitree import G1_23DOF_REFERENCE_CFG
 from acp.tasks.pre_training.config.g1.controller_env_cfg import G1ControllerEnvCfg
 
 
@@ -14,11 +14,11 @@ class ViewMotionEnvCfg(G1ControllerEnvCfg):
         self.scene.terrain.terrain_generator.num_cols = 1
 
         # ① 放一个"影子机器人"，并打开动作显示
-        self.scene.robot_reference = G1_REFERENCE_CFG.replace(prim_path="{ENV_REGEX_NS}/RobotReference")
+        self.scene.robot_reference = G1_23DOF_REFERENCE_CFG.replace(prim_path="{ENV_REGEX_NS}/RobotReference")
         self.scene.motion_reference = self.scene.motion_reference.replace(debug_vis=True)
 
         self.scene.motion_reference.visualizing_robot_offset = (0.0, 0.0, 0.0)
-        self.events.reset_robot.params["position_offset"] = [0.0, 0.0, 0.0]
+        self.events.reset_robot.params["position_offset"] = [2.0, 0.0, 0.0]
         self.events.reset_robot.params["randomize_pose_range"]["z"] = (0.0, 0.0)
         self.events.reset_robot.params["randomize_joint_pos_range"] = (0.0, 0.0)
 

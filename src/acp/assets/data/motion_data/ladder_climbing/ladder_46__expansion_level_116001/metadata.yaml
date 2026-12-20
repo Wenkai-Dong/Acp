@@ -1,0 +1,6 @@
+motion_files:
+- motion_file: ladder_46__expansion_level_116001_retargeted.npz
+  terrain_id: 0
+terrains:
+- terrain_file: terrain_0026.stl
+  terrain_id: 0

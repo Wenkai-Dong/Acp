@@ -64,8 +64,8 @@ class ContactReplayBuffer:
                 max_episode_length, *obs["hindsight_contact_labeling"]["contact_pos_w"].shape, device=self.device
             )
 
-            self.sensor_pose_w = torch.zeros(
-                max_episode_length, *obs["hindsight_contact_labeling"]["sensor_pose_w"].shape, device=self.device
+            self.root_pose_w = torch.zeros(
+                max_episode_length, *obs["hindsight_contact_labeling"]["root_pose_w"].shape, device=self.device
             )
 
         def reset(self, env_ids) -> None:
@@ -91,7 +91,7 @@ class ContactReplayBuffer:
                     self.observations[obs_group][steps, valid_ids] = obs[obs_group][valid_ids, 2:3]
                 self.contact_force_z[steps, valid_ids] = obs["hindsight_contact_labeling"]["contact_force_z"][valid_ids]
                 self.contact_pos_w[steps, valid_ids] = obs["hindsight_contact_labeling"]["contact_pos_w"][valid_ids]
-                self.sensor_pose_w[steps, valid_ids] = obs["hindsight_contact_labeling"]["sensor_pose_w"][valid_ids]
+                self.root_pose_w[steps, valid_ids] = obs["hindsight_contact_labeling"]["root_pose_w"][valid_ids]
                 # Increment the counter
                 self.lengths[valid_ids] += 1
 
@@ -229,7 +229,7 @@ class ContactReplayBuffer:
         lengths = int(recorder.lengths[env_id])
         contact_force_z = recorder.contact_force_z[:lengths, env_id]    # (lengths, 9)
         contact_pos_w = recorder.contact_pos_w[:lengths, env_id]
-        sensor_pose_w = recorder.sensor_pose_w[:lengths, env_id]
+        root_pose_w = recorder.root_pose_w[:lengths, env_id]
 
         num_links = contact_force_z.shape[1]
 
@@ -275,8 +275,8 @@ class ContactReplayBuffer:
         link_contact_flags = link_contact_flags & ~torch.isnan(next_pos_w).any(-1)
 
         # 3. 转到第 t 步的 pelvis 坐标系（和 _update_command_by_env_ids 一样，只转 yaw）
-        root_pos_w = sensor_pose_w[:, :3]  # [n, 3]
-        root_quat_w = sensor_pose_w[:, 3:7]  # [n, 4]
+        root_pos_w = root_pose_w[:, :3]  # [n, 3]
+        root_quat_w = root_pose_w[:, 3:7]  # [n, 4]
         root_rel_w = next_pos_w - root_pos_w[:, None, :]  # [n, 9, 3]
         yaw_q = math_utils.yaw_quat(root_quat_w)[:, None, :].expand(-1, num_links, -1)  # [n, 9, 4]
         link_contact_pos = math_utils.quat_apply_inverse(yaw_q, root_rel_w)  # [n, 9, 3]

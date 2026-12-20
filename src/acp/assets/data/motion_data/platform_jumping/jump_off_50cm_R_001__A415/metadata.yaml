@@ -1,0 +1,6 @@
+motion_files:
+- motion_file: jump_off_50cm_R_001__A415_retargeted.npz
+  terrain_id: 0
+terrains:
+- terrain_file: terrain_1036.stl
+  terrain_id: 0

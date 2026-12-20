@@ -1,0 +1,6 @@
+motion_files:
+- motion_file: box_up__climb_12_z_scale_1.0_c00_retargeted.npz
+  terrain_id: 0
+terrains:
+- terrain_file: terrain_0463.stl
+  terrain_id: 0

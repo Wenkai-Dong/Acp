@@ -10,6 +10,7 @@ from isaaclab_rl.rsl_rl import RslRlMLPModelCfg, RslRlOnPolicyRunnerCfg, RslRlPp
 
 @configclass
 class G1PreTrainingPPORunnerCfg(RslRlOnPolicyRunnerCfg):
+    init_at_random_ep_len = False
     num_steps_per_env = 24
     max_iterations = 50000
     save_interval = 50
@@ -35,7 +36,7 @@ class G1PreTrainingPPORunnerCfg(RslRlOnPolicyRunnerCfg):
         clip_param=0.2,
         entropy_coef=0.006,
         num_learning_epochs=5,
-        num_mini_batches=4,
+        num_mini_batches=8,
         learning_rate=1.0e-4,
         schedule="adaptive",
         gamma=0.99,

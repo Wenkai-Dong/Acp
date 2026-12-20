@@ -1,0 +1,6 @@
+motion_files:
+- motion_file: box_up__hands_climb_zc2_v00_retargeted.npz
+  terrain_id: 0
+terrains:
+- terrain_file: terrain_0010.stl
+  terrain_id: 0

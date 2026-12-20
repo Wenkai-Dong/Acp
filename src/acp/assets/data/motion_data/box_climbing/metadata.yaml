@@ -1,22 +1,34 @@
 motion_files:
-- motion_file: climb_14/climb_14_z_scale_1.0_retargeted.npz
+- motion_file: climb_58_02/climb_58_02_retargeted.npz
   terrain_id: 0
-- motion_file: climb_19/climb_19_z_scale_1.0_retargeted.npz
+- motion_file: box_up__climb_12_z_scale_1.0_c00/box_up__climb_12_z_scale_1.0_c00_retargeted.npz
   terrain_id: 1
-- motion_file: climb_20/climb_20_z_scale_1.0_retargeted.npz
+- motion_file: box_up__climb_76_up_00/box_up__climb_76_up_00_retargeted.npz
   terrain_id: 2
-- motion_file: climb_22/climb_22_z_scale_1.0_retargeted.npz
+- motion_file: climb_76_down_01/climb_76_down_01_retargeted.npz
   terrain_id: 3
-- motion_file: climb_23/climb_23_z_scale_1.0_retargeted.npz
+- motion_file: box_up__hands_climb_zc2_v00/box_up__hands_climb_zc2_v00_retargeted.npz
   terrain_id: 4
+- motion_file: box_down__cross_down_paper_v00/box_down__cross_down_paper_v00_retargeted.npz
+  terrain_id: 5
+- motion_file: box_down__zc2_s1_000398/box_down__zc2_s1_000398_retargeted.npz
+  terrain_id: 6
+- motion_file: box_down__zc2_s1.1_000437/box_down__zc2_s1.1_000437_retargeted.npz
+  terrain_id: 7
 terrains:
-- terrain_file: climb_14/multi_boxes_z_scale_1.0.stl
+- terrain_file: climb_58_02/terrain_0124.stl
   terrain_id: 0
-- terrain_file: climb_19/multi_boxes_z_scale_1.0.stl
+- terrain_file: box_up__climb_12_z_scale_1.0_c00/terrain_0463.stl
   terrain_id: 1
-- terrain_file: climb_20/multi_boxes_z_scale_1.0.stl
+- terrain_file: box_up__climb_76_up_00/terrain_0451.stl
   terrain_id: 2
-- terrain_file: climb_22/multi_boxes_z_scale_1.0.stl
+- terrain_file: climb_76_down_01/terrain_0075.stl
   terrain_id: 3
-- terrain_file: climb_23/multi_boxes_z_scale_1.0.stl
+- terrain_file: box_up__hands_climb_zc2_v00/terrain_0010.stl
   terrain_id: 4
+- terrain_file: box_down__cross_down_paper_v00/terrain_0018.stl
+  terrain_id: 5
+- terrain_file: box_down__zc2_s1_000398/terrain_0094.stl
+  terrain_id: 6
+- terrain_file: box_down__zc2_s1.1_000437/terrain_0088.stl
+  terrain_id: 7

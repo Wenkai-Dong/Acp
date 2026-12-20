@@ -123,7 +123,7 @@ class MySceneCfg(InteractiveSceneCfg):
             border_width=0.0,
             border_height=0.0,
             curriculum=True,
-            num_rows=37,
+            num_rows=52,
             num_cols=16,
             sub_terrains={
                 "motion_matched": MotionMatchedTerrainCfg(
@@ -132,7 +132,6 @@ class MySceneCfg(InteractiveSceneCfg):
             },
         ),
         max_init_terrain_level=None,
-        collision_group=-1,
         physics_material=sim_utils.RigidBodyMaterialCfg(
             friction_combine_mode="max",
             restitution_combine_mode="max",
@@ -174,7 +173,14 @@ class MySceneCfg(InteractiveSceneCfg):
         mesh_prim_paths=["/World/ground"],
         global_world_only=True,
     )
-    contact_forces = ContactSensorCfg(prim_path="{ENV_REGEX_NS}/Robot/[^/]*", history_length=4, track_air_time=True)
+    contact_forces = ContactSensorCfg(
+        prim_path="{ENV_REGEX_NS}/Robot/[^/]*",
+        history_length=4,
+        track_air_time=True,
+        track_contact_points=True,
+        max_contact_data_count_per_prim=64,
+        filter_prim_paths_expr=["/World/ground/.*"],
+    )
     # lights
     sky_light = AssetBaseCfg(
         prim_path="/World/skyLight",

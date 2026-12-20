@@ -1,0 +1,6 @@
+motion_files:
+- motion_file: box_down__zc2_s1.1_000437_retargeted.npz
+  terrain_id: 0
+terrains:
+- terrain_file: terrain_0088.stl
+  terrain_id: 0

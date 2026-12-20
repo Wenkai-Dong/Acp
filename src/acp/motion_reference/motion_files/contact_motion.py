@@ -305,21 +305,6 @@ class ContactMotion(TerrainMotion):
 
         return frame_selections.flatten(), time_ahead
 
-    def _sample_assigned_env_motion_selection(self, assigned_ids: torch.Tensor) -> None:
-        """Resample the motion selection for the buffer, build the motion selection if not built.
-        This samples the env_motion_selection independent from the start time.
-        """
-        if not self.cfg.use_csi:
-            return super()._sample_assigned_env_motion_selection(assigned_ids)
-        if len(assigned_ids) == 0:
-            return
-        weights = self._motion_weights * (self.start_phase + 0.1)
-        self._assigned_env_motion_selection[assigned_ids] = torch.multinomial(
-            weights,
-            len(assigned_ids),
-            replacement=True,
-        ).to(self.buffer_device)
-
     def _sample_env_motion_start_time(self, assigned_ids: torch.Tensor) -> None:
         if not self.cfg.use_csi:
             return super()._sample_env_motion_start_time(assigned_ids)

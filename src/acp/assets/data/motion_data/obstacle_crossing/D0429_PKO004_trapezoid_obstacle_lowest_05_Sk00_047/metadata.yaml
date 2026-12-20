@@ -1,0 +1,6 @@
+motion_files:
+- motion_file: D0429_PKO004_trapezoid_obstacle_lowest_05_Sk00_047_retargeted.npz
+  terrain_id: 0
+terrains:
+- terrain_file: terrain_0617.stl
+  terrain_id: 0

@@ -1,0 +1,6 @@
+motion_files:
+- motion_file: D0429_PKO003_rectangular_obstacle_high_6_Sk00_031_retargeted.npz
+  terrain_id: 0
+terrains:
+- terrain_file: terrain_0610.stl
+  terrain_id: 0

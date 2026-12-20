@@ -1,0 +1,6 @@
+motion_files:
+- motion_file: vault__ladder_470_004092_retargeted.npz
+  terrain_id: 0
+terrains:
+- terrain_file: terrain_0468.stl
+  terrain_id: 0

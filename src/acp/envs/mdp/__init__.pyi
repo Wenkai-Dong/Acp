@@ -52,7 +52,7 @@ __all__ = [
     "PreResetTerminationRecorderCfg",
     "randomize_virtual_floor",
     "root_height_below_minimum_terrain",
-    "sensor_pose_w",
+    "root_pose_w",
     "sub_terrain_levels_vel",
     "subterrain_out_of_bounds",
     "stand_still_velocity",
@@ -90,7 +90,7 @@ from .observations import (
     contact_pos_w,
     height_scan_leapp,
     ref_contact_link_pos,
-    sensor_pose_w,
+    root_pose_w,
 )
 from .recorders import (
     CloseSaveWandBRecorder,

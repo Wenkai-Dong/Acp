@@ -17,7 +17,7 @@ from isaaclab.managers import SceneEntityCfg
 from isaaclab.utils import configclass
 
 from acp.assets import ACP_ASSETS_DIR
-from acp.assets.robots.unitree import UNITREE_G1_29DOF_MIMIC_CFG, G1_REFERENCE_CFG, UNITREE_G1_29DOF_MIMIC_ACTION_SCALE
+from acp.assets.robots.unitree import UNITREE_G1_23DOF_ACP_CFG, G1_23DOF_REFERENCE_CFG
 from acp.motion_reference import ContactReferenceManagerCfg
 from acp.motion_reference.motion_files.contact_motion_cfg import ContactMotionCfg as ContactMotionCfgBase
 
@@ -25,7 +25,7 @@ from ...controller_env_cfg import (
     ControllerEnvCfg,
 )
 
-G1_CFG = UNITREE_G1_29DOF_MIMIC_CFG
+G1_CFG = UNITREE_G1_23DOF_ACP_CFG
 
 MOTION_FOLDER = f"{ACP_ASSETS_DIR}/motion_data"
 
@@ -117,7 +117,6 @@ class G1ControllerEnvCfg(ControllerEnvCfg):
         # actions
         action_joint_order = list(G1_CFG.joint_sdk_names)
         set_cfg_joint_order(self.actions.joint_pos, action_joint_order)
-        self.actions.joint_pos.scale = UNITREE_G1_29DOF_MIMIC_ACTION_SCALE
         # observations
         self.observations.actor_prop_his.joint_pos.params["asset_cfg"] = set_cfg_joint_order(
             SceneEntityCfg("robot"), action_joint_order
@@ -179,7 +178,7 @@ class G1ControllerEnvCfg(ControllerEnvCfg):
         """Play-mode overrides shared by the velocity-tracking environments."""
         super().play_mode()
         self.scene.motion_reference.debug_vis = True
-        self.scene.robot_reference = G1_REFERENCE_CFG.replace(prim_path="{ENV_REGEX_NS}/RobotReference")
+        self.scene.robot_reference = G1_23DOF_REFERENCE_CFG.replace(prim_path="{ENV_REGEX_NS}/RobotReference")
         self.curriculum.beyond_adaptive_sampling = None
 
         # deactivate adaptive sampling and start from the 0.0s of the motion

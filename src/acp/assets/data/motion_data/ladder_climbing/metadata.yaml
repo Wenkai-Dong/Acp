@@ -1,22 +1,26 @@
 motion_files:
-- motion_file: ladder__ladder_65_zc2_v01/ladder__ladder_65_zc2_v01_retargeted.npz
+- motion_file: ladder_46__expansion_level_116001/ladder_46__expansion_level_116001_retargeted.npz
   terrain_id: 0
 - motion_file: ladder_48__variety_level_115000/ladder_48__variety_level_115000_retargeted.npz
   terrain_id: 1
 - motion_file: ladder_52__variety_level_115006/ladder_52__variety_level_115006_retargeted.npz
   terrain_id: 2
-- motion_file: ladder_900145__topout/ladder_900145__topout_retargeted.npz
+- motion_file: ladder__ladder_65_zc2_v01/ladder__ladder_65_zc2_v01_retargeted.npz
   terrain_id: 3
-- motion_file: ladder_900217__topout/ladder_900217__topout_retargeted.npz
+- motion_file: ladder_900145__topout/ladder_900145__topout_retargeted.npz
   terrain_id: 4
+- motion_file: ladder_900217__topout/ladder_900217__topout_retargeted.npz
+  terrain_id: 5
 terrains:
-- terrain_file: ladder__ladder_65_zc2_v01/terrain_0570.stl
+- terrain_file: ladder_46__expansion_level_116001/terrain_0026.stl
   terrain_id: 0
 - terrain_file: ladder_48__variety_level_115000/terrain_0572.stl
   terrain_id: 1
 - terrain_file: ladder_52__variety_level_115006/terrain_0092.stl
   terrain_id: 2
-- terrain_file: ladder_900145__topout/terrain_0427.stl
+- terrain_file: ladder__ladder_65_zc2_v01/terrain_0570.stl
   terrain_id: 3
-- terrain_file: ladder_900217__topout/terrain_0160.stl
+- terrain_file: ladder_900145__topout/terrain_0427.stl
   terrain_id: 4
+- terrain_file: ladder_900217__topout/terrain_0160.stl
+  terrain_id: 5

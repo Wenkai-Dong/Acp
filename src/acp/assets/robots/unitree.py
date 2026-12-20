@@ -411,3 +411,150 @@ G1_REFERENCE_CFG = AssetBaseCfg(
         rot=UNITREE_G1_29DOF_MIMIC_CFG.init_state.rot,
     ),
 )
+
+
+UNITREE_G1_23DOF_ACP_CFG = UnitreeArticulationCfg(
+    spawn=UnitreeUrdfFileCfg(
+        asset_path=f"{ACP_ASSETS_DIR}/g1_description/g1_23dof_acp.urdf",
+        merge_fixed_joints=False,
+    ),
+    init_state=ArticulationCfg.InitialStateCfg(
+        pos=(0.0, 0.0, 0.78),
+        joint_pos={
+            ".*_hip_pitch_joint": -0.3,
+            ".*_knee_joint": 0.62,
+            ".*_ankle_pitch_joint": -0.33,
+            ".*_shoulder_pitch_joint": 0.35,
+            "left_shoulder_roll_joint": 0.16,
+            "right_shoulder_roll_joint": -0.16,
+            ".*_elbow_joint": 0.30,
+        },
+        joint_vel={".*": 0.0},
+    ),
+    soft_joint_pos_limit_factor=0.9,
+    actuators={
+        "legs": ImplicitActuatorCfg(
+            joint_names_expr=[
+                ".*_hip_yaw_joint",
+                ".*_hip_roll_joint",
+                ".*_hip_pitch_joint",
+                ".*_knee_joint",
+            ],
+            joint_effort_limit={
+                ".*_hip_yaw_joint": 88.0,
+                ".*_hip_roll_joint": 139.0,
+                ".*_hip_pitch_joint": 88.0,
+                ".*_knee_joint": 139.0,
+            },
+            joint_velocity_limit={
+                ".*_hip_yaw_joint": 32.0,
+                ".*_hip_roll_joint": 20.0,
+                ".*_hip_pitch_joint": 32.0,
+                ".*_knee_joint": 20.0,
+            },
+            stiffness={
+                ".*_hip_pitch_joint": 88.0,
+                ".*_hip_roll_joint": 139.0,
+                ".*_hip_yaw_joint": 88.0,
+                ".*_knee_joint": 139.0,
+            },
+            damping={
+                ".*_hip_pitch_joint": 2.0,
+                ".*_hip_roll_joint": 3.0,
+                ".*_hip_yaw_joint": 2.0,
+                ".*_knee_joint": 3.0,
+            },
+            armature={
+                ".*_hip_pitch_joint": ARMATURE_7520_14,
+                ".*_hip_roll_joint": ARMATURE_7520_22,
+                ".*_hip_yaw_joint": ARMATURE_7520_14,
+                ".*_knee_joint": ARMATURE_7520_22,
+            },
+        ),
+        "feet": ImplicitActuatorCfg(
+            joint_effort_limit=50.0,
+            joint_velocity_limit=37.0,
+            joint_names_expr=[".*_ankle_pitch_joint", ".*_ankle_roll_joint"],
+            stiffness=35.0,
+            damping=0.8,
+            armature=2.0 * ARMATURE_5020,
+        ),
+        "waist": ImplicitActuatorCfg(
+            joint_effort_limit=50.0,
+            joint_velocity_limit=37.0,
+            joint_names_expr=["waist_roll_joint", "waist_pitch_joint"],
+            stiffness=50.0,
+            damping=1.0,
+            armature=2.0 * ARMATURE_5020,
+        ),
+        "waist_yaw": ImplicitActuatorCfg(
+            joint_effort_limit=88.0,
+            joint_velocity_limit=32.0,
+            joint_names_expr=["waist_yaw_joint"],
+            stiffness=88.0,
+            damping=2.0,
+            armature=ARMATURE_7520_14,
+        ),
+        "arms": ImplicitActuatorCfg(
+            joint_names_expr=[
+                ".*_shoulder_pitch_joint",
+                ".*_shoulder_roll_joint",
+                ".*_shoulder_yaw_joint",
+                ".*_elbow_joint",
+            ],
+            joint_effort_limit=25.0,
+            joint_velocity_limit=37.0,
+            stiffness={
+                ".*_shoulder_pitch_joint": 35.0,
+                ".*_shoulder_roll_joint": 40.0,
+                ".*_shoulder_yaw_joint": 40.0,
+                ".*_elbow_joint": 40.0,
+            },
+            damping={
+                ".*_shoulder_pitch_joint": 0.8,
+                ".*_shoulder_roll_joint": 1.0,
+                ".*_shoulder_yaw_joint": 1.0,
+                ".*_elbow_joint": 1.0,
+            },
+            armature=ARMATURE_5020,
+        ),
+    },
+    joint_sdk_names=[
+        "left_hip_pitch_joint",
+        "left_hip_roll_joint",
+        "left_hip_yaw_joint",
+        "left_knee_joint",
+        "left_ankle_pitch_joint",
+        "left_ankle_roll_joint",
+        "right_hip_pitch_joint",
+        "right_hip_roll_joint",
+        "right_hip_yaw_joint",
+        "right_knee_joint",
+        "right_ankle_pitch_joint",
+        "right_ankle_roll_joint",
+        "waist_yaw_joint",
+        "waist_roll_joint",
+        "waist_pitch_joint",
+        "left_shoulder_pitch_joint",
+        "left_shoulder_roll_joint",
+        "left_shoulder_yaw_joint",
+        "left_elbow_joint",
+        "right_shoulder_pitch_joint",
+        "right_shoulder_roll_joint",
+        "right_shoulder_yaw_joint",
+        "right_elbow_joint",
+    ],
+)
+
+_G1_23DOF_REFERENCE_SPAWN_CFG = UNITREE_G1_23DOF_ACP_CFG.spawn.copy()
+_G1_23DOF_REFERENCE_SPAWN_CFG.activate_contact_sensors = False
+_G1_23DOF_REFERENCE_SPAWN_CFG.rigid_props = [PhysxRigidBodyCfg(disable_gravity=True)]
+_G1_23DOF_REFERENCE_SPAWN_CFG.collision_props = UsdPhysicsCollisionCfg(collision_enabled=False)
+_G1_23DOF_REFERENCE_SPAWN_CFG.joint_drive_props = [UsdPhysicsDriveCfg(stiffness=0.0, damping=0.0, max_force=1.0e6)]
+G1_23DOF_REFERENCE_CFG = AssetBaseCfg(
+    spawn=_G1_23DOF_REFERENCE_SPAWN_CFG,
+    init_state=AssetBaseCfg.InitialStateCfg(
+        pos=UNITREE_G1_23DOF_ACP_CFG.init_state.pos,
+        rot=UNITREE_G1_23DOF_ACP_CFG.init_state.rot,
+    ),
+)

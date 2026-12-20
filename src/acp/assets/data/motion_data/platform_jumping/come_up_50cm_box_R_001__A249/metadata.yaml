@@ -1,0 +1,6 @@
+motion_files:
+- motion_file: come_up_50cm_box_R_001__A249_retargeted.npz
+  terrain_id: 0
+terrains:
+- terrain_file: terrain_1026.stl
+  terrain_id: 0

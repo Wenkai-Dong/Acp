@@ -1,0 +1,26 @@
+motion_files:
+- motion_file: come_up_50cm_box_R_001__A249/come_up_50cm_box_R_001__A249_retargeted.npz
+  terrain_id: 0
+- motion_file: come_down_50cm_box_R_003__A244/come_down_50cm_box_R_003__A244_retargeted.npz
+  terrain_id: 1
+- motion_file: box_jump_on_180_003__A362/box_jump_on_180_003__A362_retargeted.npz
+  terrain_id: 2
+- motion_file: jump_on_50cm_R_002__A416/jump_on_50cm_R_002__A416_retargeted.npz
+  terrain_id: 3
+- motion_file: jump_off_50cm_R_001__A415/jump_off_50cm_R_001__A415_retargeted.npz
+  terrain_id: 4
+- motion_file: jump_off_50cm_R_001__A416/jump_off_50cm_R_001__A416_retargeted.npz
+  terrain_id: 5
+terrains:
+- terrain_file: come_up_50cm_box_R_001__A249/terrain_1026.stl
+  terrain_id: 0
+- terrain_file: come_down_50cm_box_R_003__A244/terrain_1027.stl
+  terrain_id: 1
+- terrain_file: box_jump_on_180_003__A362/terrain_1048.stl
+  terrain_id: 2
+- terrain_file: jump_on_50cm_R_002__A416/terrain_1043.stl
+  terrain_id: 3
+- terrain_file: jump_off_50cm_R_001__A415/terrain_1036.stl
+  terrain_id: 4
+- terrain_file: jump_off_50cm_R_001__A416/terrain_1037.stl
+  terrain_id: 5

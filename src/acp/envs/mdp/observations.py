@@ -152,27 +152,25 @@ def contact_flags_reference_as_state(
     return motion_reference.reference_frame.link_contact[:, 0]
 
 
-def contact_force_z(env: ManagerBasedRLEnv, sensor_list: list[str]) -> torch.Tensor:
-    contact_flags = []
-    for name in sensor_list:
-        contact_sensor: ContactSensor = env.scene.sensors[name]
-        f_z = contact_sensor.data.normal_force_matrix_w.torch[:, 0, 0, 2]
-        contact_flags.append(f_z)
-    return torch.stack(contact_flags, dim=-1)
-
-
-def contact_pos_w(env: ManagerBasedRLEnv, sensor_list: list[str]) -> torch.Tensor:
-    contact_pos_w = []
-    for name in sensor_list:
-        contact_sensor: ContactSensor = env.scene.sensors[name]
-        f_z = contact_sensor.data.contact_pos_w.torch[:, 0, 0]
-        contact_pos_w.append(f_z)
-    return torch.stack(contact_pos_w, dim=1)
-
-
-def sensor_pose_w(env: ManagerBasedRLEnv, sensor_cfg: SceneEntityCfg) -> torch.Tensor:
+def contact_force_z(
+    env: ManagerBasedRLEnv, sensor_list: list[str], sensor_cfg: SceneEntityCfg = SceneEntityCfg("contact_forces")
+) -> torch.Tensor:
     contact_sensor: ContactSensor = env.scene.sensors[sensor_cfg.name]
-    return contact_sensor.data.pose_w.torch.flatten(1)
+    link_ids = contact_sensor.find_sensors(sensor_list, preserve_order=True)[0]
+    return contact_sensor.data.force_matrix_w.torch[:, link_ids, :, 2].sum(dim=-1)
+
+
+def contact_pos_w(
+    env: ManagerBasedRLEnv, sensor_list: list[str], sensor_cfg: SceneEntityCfg = SceneEntityCfg("contact_forces"),
+) -> torch.Tensor:
+    contact_sensor: ContactSensor = env.scene.sensors[sensor_cfg.name]
+    link_ids = contact_sensor.find_sensors(sensor_list, preserve_order=True)[0]
+    return contact_sensor.data.contact_pos_w.torch[:, link_ids, 0, :]
+
+
+def root_pose_w(env: ManagerBasedEnv, asset_cfg: SceneEntityCfg = SceneEntityCfg("robot")) -> torch.Tensor:
+    asset: RigidObject = env.scene[asset_cfg.name]
+    return asset.data.root_link_pose_w.torch
 
 
 def clip_progress(
@@ -182,7 +180,7 @@ def clip_progress(
     motion_reference: MotionReferenceManagerBase = env.scene[reference_cfg.name]
     complete_motion_lengths = motion_reference.complete_motion_lengths
     start_motion_lengths = complete_motion_lengths - motion_reference.assigned_motion_lengths
-    elapsed = env.episode_length_buf.float() * env.step_dt
+    elapsed = motion_reference._timestamp_torch
     return ((start_motion_lengths + elapsed) / complete_motion_lengths).clamp(0.0, 1.0).unsqueeze(-1)
 
 

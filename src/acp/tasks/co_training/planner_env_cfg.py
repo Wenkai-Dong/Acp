@@ -47,70 +47,6 @@ class Stage2MySceneCfg(MySceneCfg):
         global_world_only=True,
         ray_cast_drift_range={"x": (-0.05, 0.05), "y": (-0.05, 0.05), "z": (-0.05, 0.05)},
     )
-    pelvis = ContactSensorCfg(
-        prim_path="{ENV_REGEX_NS}/Robot/pelvis",
-        track_contact_points=True,
-        max_contact_data_count_per_prim=64,
-        history_length=4,
-        filter_prim_paths_expr=["/World/ground/terrain/mesh"],
-        track_pose=True,
-    )
-    left_knee_link = ContactSensorCfg(
-        prim_path="{ENV_REGEX_NS}/Robot/left_knee_link",
-        track_contact_points=True,
-        max_contact_data_count_per_prim=64,
-        history_length=4,
-        filter_prim_paths_expr=["/World/ground/terrain/mesh"],
-    )
-    right_knee_link = ContactSensorCfg(
-        prim_path="{ENV_REGEX_NS}/Robot/right_knee_link",
-        track_contact_points=True,
-        max_contact_data_count_per_prim=64,
-        history_length=4,
-        filter_prim_paths_expr=["/World/ground/terrain/mesh"],
-    )
-    left_ankle_roll_link = ContactSensorCfg(
-        prim_path="{ENV_REGEX_NS}/Robot/left_ankle_roll_link",
-        track_contact_points=True,
-        max_contact_data_count_per_prim=64,
-        history_length=4,
-        filter_prim_paths_expr=["/World/ground/terrain/mesh"],
-    )
-    right_ankle_roll_link = ContactSensorCfg(
-        prim_path="{ENV_REGEX_NS}/Robot/right_ankle_roll_link",
-        track_contact_points=True,
-        max_contact_data_count_per_prim=64,
-        history_length=4,
-        filter_prim_paths_expr=["/World/ground/terrain/mesh"],
-    )
-    left_elbow_link = ContactSensorCfg(
-        prim_path="{ENV_REGEX_NS}/Robot/left_elbow_link",
-        track_contact_points=True,
-        max_contact_data_count_per_prim=64,
-        history_length=4,
-        filter_prim_paths_expr=["/World/ground/terrain/mesh"],
-    )
-    right_elbow_link = ContactSensorCfg(
-        prim_path="{ENV_REGEX_NS}/Robot/right_elbow_link",
-        track_contact_points=True,
-        max_contact_data_count_per_prim=64,
-        history_length=4,
-        filter_prim_paths_expr=["/World/ground/terrain/mesh"],
-    )
-    left_wrist_yaw_link = ContactSensorCfg(
-        prim_path="{ENV_REGEX_NS}/Robot/left_wrist_yaw_link",
-        track_contact_points=True,
-        max_contact_data_count_per_prim=64,
-        history_length=4,
-        filter_prim_paths_expr=["/World/ground/terrain/mesh"],
-    )
-    right_wrist_yaw_link = ContactSensorCfg(
-        prim_path="{ENV_REGEX_NS}/Robot/right_wrist_yaw_link",
-        track_contact_points=True,
-        max_contact_data_count_per_prim=64,
-        history_length=4,
-        filter_prim_paths_expr=["/World/ground/terrain/mesh"],
-    )
 
 
 ##
@@ -152,10 +88,7 @@ class Stage2ObservationsCfg(ObservationsCfg):
             func=mdp.contact_pos_w,
             params={"sensor_list": LINK_OF_CONTACTS},
         )
-        sensor_pose_w = ObsTerm(
-            func=mdp.sensor_pose_w,
-            params={"sensor_cfg": SceneEntityCfg("pelvis")},
-        )
+        root_pose_w = ObsTerm(func=mdp.root_pose_w)
         clip_progress = ObsTerm(func=mdp.clip_progress)
 
         def __post_init__(self):

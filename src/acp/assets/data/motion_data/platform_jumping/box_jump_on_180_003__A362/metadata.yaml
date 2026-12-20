@@ -1,0 +1,6 @@
+motion_files:
+- motion_file: box_jump_on_180_003__A362_retargeted.npz
+  terrain_id: 0
+terrains:
+- terrain_file: terrain_1048.stl
+  terrain_id: 0

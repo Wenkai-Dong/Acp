@@ -110,11 +110,19 @@ class StartPhaseWeighting(ManagerTermBase):
         motion_buffer.start_phase.clamp_(0.0, max_phase)
 
         # ⑥ 返回的数会记到日志里
-        return {
-            "start_phase_mean": motion_buffer.start_phase.mean().item(),
-            "start_phase_max": motion_buffer.start_phase.max().item(),
-            "ratio_at_phase_0": (motion_buffer.start_phase <= 0.0).float().mean().item(),
+        sp = motion_buffer.start_phase
+        log = {
+            "start_phase_mean": sp.mean().item(),
+            "start_phase_p90": torch.quantile(sp, 0.9).item(),  # 最慢 10% 的相位（不怕被单条 0.99 挡住视线）
+            "start_phase_max": sp.max().item(),
+            "ratio_at_phase_0": (sp <= 0.0).float().mean().item(),
+            "num_stuck_ge_095": (sp >= 0.95).sum().item(),  # 当前卡在 >=0.95 的动作条数
+            "csi_success_rate": (~episode_failed).float().mean().item(),  # 本步完赛成功率
         }
+        # 10 个技能大类各自的平均相位（phase_walk, phase_vault, phase_ladder_climbing ...）
+        for type_name, clip_ids in motion_buffer.motion_type_to_clips.items():
+            log[f"phase_{type_name}"] = sp[clip_ids].mean().item()
+        return log
 
 
 def contact_reward_annealing(

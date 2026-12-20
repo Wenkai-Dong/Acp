@@ -1,34 +1,34 @@
 motion_files:
-- motion_file: vault_over_R_001__A533/vault_over_R_001__A533_retargeted.npz
-  terrain_id: 0
-- motion_file: vault_over_R_001__A533_M/vault_over_R_001__A533_M_retargeted.npz
-  terrain_id: 0
-- motion_file: vault_over_R_003__A533/vault_over_R_003__A533_retargeted.npz
-  terrain_id: 1
-- motion_file: vault_over_R_003__A533_M/vault_over_R_003__A533_M_retargeted.npz
-  terrain_id: 1
 - motion_file: EEI_Lazy_Flip_00053/EEI_Lazy_Flip_00053_retargeted.npz
-  terrain_id: 2
-- motion_file: EEI_Two_Hand_Vault_00001/EEI_Two_Hand_Vault_00001_retargeted.npz
-  terrain_id: 3
-- motion_file: jump_over_obstacle_0_75m_R_103__A416/jump_over_obstacle_0_75m_R_103__A416_retargeted.npz
-  terrain_id: 4
-- motion_file: monkey_jump_002__A415/monkey_jump_002__A415_retargeted.npz
-  terrain_id: 5
-- motion_file: vault__ladder_470_003110/vault__ladder_470_003110_retargeted.npz
-  terrain_id: 6
-terrains:
-- terrain_file: vault_over_R_001__A533/box_R_001__A533.stl
   terrain_id: 0
-- terrain_file: vault_over_R_003__A533/box_R_003__A533.stl
+- motion_file: EEI_Lazy_Flip_00047/EEI_Lazy_Flip_00047_retargeted.npz
   terrain_id: 1
-- terrain_file: EEI_Lazy_Flip_00053/terrain_0566.stl
+- motion_file: EEI_Lazy_Flip_00098/EEI_Lazy_Flip_00098_retargeted.npz
   terrain_id: 2
-- terrain_file: EEI_Two_Hand_Vault_00001/terrain_0206.stl
+- motion_file: vault_over_R_001__A533/vault_over_R_001__A533_retargeted.npz
   terrain_id: 3
-- terrain_file: jump_over_obstacle_0_75m_R_103__A416/terrain_1066.stl
+- motion_file: vault__ladder_470_004092/vault__ladder_470_004092_retargeted.npz
   terrain_id: 4
-- terrain_file: monkey_jump_002__A415/terrain_1070.stl
+- motion_file: vault__ladder_470_004016/vault__ladder_470_004016_retargeted.npz
   terrain_id: 5
-- terrain_file: vault__ladder_470_003110/terrain_0131.stl
+- motion_file: vault__ladder_500_005024/vault__ladder_500_005024_retargeted.npz
   terrain_id: 6
+- motion_file: vault__roll_000102/vault__roll_000102_retargeted.npz
+  terrain_id: 7
+terrains:
+- terrain_file: EEI_Lazy_Flip_00053/terrain_0566.stl
+  terrain_id: 0
+- terrain_file: EEI_Lazy_Flip_00047/terrain_0559.stl
+  terrain_id: 1
+- terrain_file: EEI_Lazy_Flip_00098/terrain_0579.stl
+  terrain_id: 2
+- terrain_file: vault_over_R_001__A533/terrain_1060.stl
+  terrain_id: 3
+- terrain_file: vault__ladder_470_004092/terrain_0468.stl
+  terrain_id: 4
+- terrain_file: vault__ladder_470_004016/terrain_0437.stl
+  terrain_id: 5
+- terrain_file: vault__ladder_500_005024/terrain_0428.stl
+  terrain_id: 6
+- terrain_file: vault__roll_000102/terrain_0006.stl
+  terrain_id: 7
