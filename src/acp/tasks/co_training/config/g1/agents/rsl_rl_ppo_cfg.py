@@ -16,6 +16,7 @@ NUM_STEPS_PER_ENV = 24
 @configclass
 class G1CoTrainingPPORunnerCfg(RslRlOnPolicyRunnerCfg):
     init_at_random_ep_len = False
+    clip_actions = 20.0
     check_for_nan = False
     num_steps_per_env = NUM_STEPS_PER_ENV
     max_iterations = 50000
@@ -43,7 +44,7 @@ class G1CoTrainingPPORunnerCfg(RslRlOnPolicyRunnerCfg):
         clip_param=0.2,
         entropy_coef=0.005,
         num_learning_epochs=5,
-        num_mini_batches=8,
+        num_mini_batches=4,
         learning_rate=1.0e-4,
         schedule="adaptive",
         gamma=0.99,
