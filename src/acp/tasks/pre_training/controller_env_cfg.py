@@ -123,7 +123,7 @@ class MySceneCfg(InteractiveSceneCfg):
             border_width=0.0,
             border_height=0.0,
             curriculum=True,
-            num_rows=52,
+            num_rows=41,
             num_cols=16,
             sub_terrains={
                 "motion_matched": MotionMatchedTerrainCfg(
@@ -741,3 +741,5 @@ class ControllerEnvCfg(InstinctLabRLEnvCfg):
     def play_mode(self):
         """Play-mode overrides shared by the velocity-tracking environments."""
         super().play_mode()
+        self.scene.terrain.terrain_generator.num_cols = 1
+        self.scene.terrain.terrain_generator.num_rows = 1

@@ -19,7 +19,7 @@ class G1CoTrainingPPORunnerCfg(RslRlOnPolicyRunnerCfg):
     check_for_nan = False
     num_steps_per_env = NUM_STEPS_PER_ENV
     max_iterations = 50000
-    save_interval = 50
+    save_interval = 250
     experiment_name = "co_training"
     obs_groups = {
         "actor": ["actor_prop_his", "actor_map", "actor_contact", "actor_goal"],

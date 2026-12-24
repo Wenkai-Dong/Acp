@@ -13,7 +13,7 @@ class G1PreTrainingPPORunnerCfg(RslRlOnPolicyRunnerCfg):
     init_at_random_ep_len = False
     num_steps_per_env = 24
     max_iterations = 50000
-    save_interval = 50
+    save_interval = 250
     experiment_name = "pre_training"
     obs_groups = {
         "actor": ["actor_prop_his", "actor_map", "actor_contact", "actor_goal"],

@@ -73,7 +73,7 @@ class LearnedContacts:
         self.contact_storage = ContactReplayBuffer(
             self.motion_reference.motion_buffers["ContactMotion"].motion_type_to_clips,
             capacity=10_000_000,
-            max_memory_fraction=0.6,
+            max_memory_fraction=0.8,
             minimum_replay_entries_before_updating=minimum_replay_entries_before_updating,
             **hindsight_labeling_storage_cfg,
             device=device,
