@@ -27,8 +27,7 @@ from ...controller_env_cfg import (
 
 G1_CFG = UNITREE_G1_23DOF_ACP_CFG
 
-MOTION_FOLDER = r"C:\Users\395\.gemini\antigravity\brain\b572df8a-a646-484c-a9bc-3b7eea40b444\scratch\output_clean\get_up\fallAndGetUp1_subject1_05"
-
+MOTION_FOLDER = f"{ACP_ASSETS_DIR}/motion_data"
 
 @configclass
 class ContactMotionCfg(ContactMotionCfgBase):
