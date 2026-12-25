@@ -1,5 +1,5 @@
 motion_files:
-- motion_file: ground_recovery__DB_Fall_and_Fall_Recovery_00315_retargeted.npz
+- motion_file: fallAndGetUp1_subject1_05_retargeted.npz
   terrain_id: 0
 terrains:
 - terrain_file: flat.stl
